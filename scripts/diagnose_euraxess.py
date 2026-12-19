@@ -68,7 +68,7 @@ class PublicRedirect(urllib.request.HTTPRedirectHandler):
 
 
 class DiagnosticSession:
-    def __init__(self):
+    def __init__(self, delay=1.5):
         self.jar = http.cookiejar.CookieJar()
         context = ssl.create_default_context()
         if sys.platform == 'darwin' and Path('/etc/ssl/cert.pem').exists():
@@ -79,12 +79,13 @@ class DiagnosticSession:
             PublicRedirect(),
         )
         self.last = 0
+        self.delay = delay
         self.events = []
 
     def get(self, url):
         if url not in (ROBOTS_URL, LIST_URL, LIST_URL + '?page=1'):
             raise ValueError('unexpected_url')
-        time.sleep(max(0, 1.5 - (time.monotonic() - self.last)))
+        time.sleep(max(0, self.delay - (time.monotonic() - self.last)))
         self.last = time.monotonic()
         request = urllib.request.Request(url, headers={'User-Agent': UA})
         try:
@@ -132,17 +133,20 @@ def diagnose(session):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', default='reports/euraxess-diagnostic.json')
+    parser.add_argument('--delay', type=float, default=1.5, help='Minimum seconds between requests (1.5–30)')
     args = parser.parse_args()
-    session = DiagnosticSession()
+    if not 1.5 <= args.delay <= 30:
+        parser.error('--delay must be between 1.5 and 30 seconds')
+    session = DiagnosticSession(args.delay)
     try:
         result = diagnose(session)
     except (urllib.error.URLError, OSError, ValueError):
         result = 'network_or_response_error'
-    report = {'checked_at': dt.datetime.now(dt.timezone.utc).isoformat(), 'result': result, 'requests': session.events}
+    report = {'checked_at': dt.datetime.now(dt.timezone.utc).isoformat(), 'delay_seconds': args.delay, 'result': result, 'requests': session.events}
     target = Path(args.output)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(report, ensure_ascii=False, indent=2))
-    print(json.dumps({'diagnostic_result': result, 'request_count': len(session.events)}, ensure_ascii=False))
+    print(json.dumps({'diagnostic_result': result, 'delay_seconds': args.delay, 'request_count': len(session.events)}, ensure_ascii=False))
 
 
 if __name__ == '__main__':
