@@ -31,10 +31,15 @@ async function list(db:Queryable,p:URLSearchParams) {
   const bind=(v:unknown)=>{args.push(v);return '$'+args.length;};
   const clauses:string[]=[];
   if(search.sql)clauses.push(`o.search_vector @@ (${search.sql})`);
-  for(const [key,column,allowed] of [['kind',"o.data->>'kind'",kinds],['status',`(${statusSql})`,statuses],['source','o.source_id',['eu-funding','euraxess']]] as const){
+  for(const [key,column,allowed] of [['kind',"o.data->>'kind'",kinds],['status',`(${statusSql})`,statuses]] as const){
     const value=p.get(key);if(!value)continue;
     if(!(allowed as readonly string[]).includes(value))throw new InputError('Некоректний фільтр '+key);
     clauses.push(`${column}=${bind(value)}`);
+  }
+  const source=p.get('source');
+  if(source){
+    if(!await first(db,'SELECT 1 FROM sources WHERE id=$1',[id(source)]))throw new InputError('Некоректний фільтр source');
+    clauses.push(`o.source_id=${bind(source)}`);
   }
   for(const key of ['added_after','deadline_before','deadline_after']){
     const value=p.get(key);
@@ -91,7 +96,7 @@ export async function handle(request:Request,env:Env):Promise<Response> {
       if(!authorized(request,env.INGEST_TOKEN))return json({error:'Потрібна авторизація.'},401);
       const source=id(url.searchParams.get('source_id')),offset=Number(url.searchParams.get('offset')??0);
       if(!Number.isSafeInteger(offset)||offset<0)throw new InputError('Некоректний offset.');
-      const result=await db.query(`SELECT s.external_id,o.data->>'primary_url' AS primary_url FROM source_records s JOIN opportunities o ON o.id=s.opportunity_id
+      const result=await db.query(`SELECT s.external_id,o.data->>'primary_url' AS primary_url,o.data->>'title' AS title,o.data->>'opens_at' AS opens_at FROM source_records s JOIN opportunities o ON o.id=s.opportunity_id
         WHERE s.source_id=$1 AND (${statusSql}) NOT IN ('closed','cancelled') ORDER BY o.last_verified_at,o.id LIMIT 100 OFFSET $2`,[source,offset]);
       return json({results:result.rows});
     }

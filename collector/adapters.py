@@ -226,7 +226,7 @@ class HTTP:
     def __init__(self, delay=1):
         self.delay=delay; self.last=0; self.requests=0
 
-    def request(self, url, data=None, headers=None):
+    def request(self, url, data=None, headers=None, *, binary=False, redirect_allowed=None):
         for attempt in range(3):
             time.sleep(max(0,self.delay-(time.monotonic()-self.last)))
             self.last=time.monotonic();self.requests+=1
@@ -236,10 +236,20 @@ class HTTP:
                 # Bundled Python on macOS may lack the system CA bundle used by curl.
                 if sys.platform=='darwin' and Path('/etc/ssl/cert.pem').exists():
                     context.load_verify_locations('/etc/ssl/cert.pem')
-                with urllib.request.urlopen(req,timeout=25,context=context) as response:
+                if redirect_allowed:
+                    class PublicRedirect(urllib.request.HTTPRedirectHandler):
+                        def redirect_request(self, req, fp, code, msg, headers, newurl):
+                            if not redirect_allowed(newurl):
+                                raise SourceError('redirect_disallowed')
+                            return super().redirect_request(req, fp, code, msg, headers, newurl)
+                    opener=urllib.request.build_opener(urllib.request.HTTPSHandler(context=context),PublicRedirect())
+                    response=opener.open(req,timeout=25)
+                else:
+                    response=urllib.request.urlopen(req,timeout=25,context=context)
+                with response:
                     body=response.read(8_000_001)
                     if len(body)>8_000_000:raise SourceError('response_too_large')
-                    return body.decode('utf-8')
+                    return body if binary else body.decode('utf-8')
             except urllib.error.HTTPError as e:
                 if e.code not in (429,500,502,503,504) or attempt==2:
                     raise SourceError('http_'+str(e.code)) from None
@@ -255,7 +265,7 @@ class HTTP:
                     try:
                         result=subprocess.run(command+[url],input=data,capture_output=True,timeout=30)
                         content,code=result.stdout.rsplit(b'\n',1)
-                        if result.returncode==0 and code==b'200':return content.decode('utf-8')
+                        if result.returncode==0 and code==b'200':return content if binary else content.decode('utf-8')
                     except (OSError,ValueError,subprocess.TimeoutExpired):pass
                 if attempt==2:raise SourceError('tls_error' if isinstance(getattr(e,'reason',None),ssl.SSLError) else 'network_error') from None
                 time.sleep(2**attempt)

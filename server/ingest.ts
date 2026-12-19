@@ -95,7 +95,7 @@ export async function finishRun(db:Database,b:any) {
     if(!await first(tx,'SELECT 1 FROM leases WHERE run_id=$1 AND expires_at>now()',[run]))return conflict('Оренда минула.');
     await tx.query('UPDATE sync_runs SET state=$1,finished_at=now(),error=$2,cursor=$3 WHERE run_id=$4',[b.state,error,cursor,run]);
     await tx.query(`UPDATE sources SET last_success_at=CASE WHEN $1='success' THEN now() ELSE last_success_at END,
-      cursor=$2,bootstrap_complete=bootstrap_complete OR coalesce($1='success' AND ((id='eu-funding' AND $2='1') OR (id='euraxess' AND $2='0')),false)
+      cursor=$2,bootstrap_complete=bootstrap_complete OR coalesce($1='success' AND $2=coalesce(config->>'bootstrap_cursor', CASE WHEN adapter='sedia' THEN '1' ELSE '0' END),false)
       WHERE id=$3`,[b.state,cursor,current.source_id]);
     await tx.query('DELETE FROM leases WHERE run_id=$1',[run]);
     await tx.query("DELETE FROM ingest_batches WHERE created_at<now()-interval '30 days'");

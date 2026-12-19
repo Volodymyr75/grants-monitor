@@ -11,6 +11,10 @@ import uuid
 from pathlib import Path
 from urllib.parse import urlsplit
 from .adapters import ROOT, HTTP, SourceError, collect_sedia, collect_euraxess
+from .additional import collect_nrfu, collect_humboldt, collect_ems, collect_sfu
+
+ADAPTERS = {'sedia': collect_sedia, 'euraxess': collect_euraxess, 'nrfu': collect_nrfu,
+            'humboldt': collect_humboldt, 'ems': collect_ems, 'scienceforukraine': collect_sfu}
 
 
 def api_request(http, base, token, path, payload=None):
@@ -19,9 +23,10 @@ def api_request(http, base, token, path, payload=None):
 
 
 def main():
+    configs=json.loads((ROOT/'config/sources.json').read_text())
     parser=argparse.ArgumentParser()
     parser.add_argument('--probe', action='store_true',help='Fetch a small real sample; no API writes')
-    parser.add_argument('--source',choices=['all','eu-funding','euraxess'],default='all')
+    parser.add_argument('--source',choices=['all', *(config['id'] for config in configs)],default='all')
     parser.add_argument('--output',default='reports/last-run.json')
     args=parser.parse_args()
     base=os.environ.get('API_URL','');token=os.environ.get('INGEST_TOKEN','')
@@ -31,7 +36,6 @@ def main():
         raise SystemExit('Remote API_URL must use HTTPS.')
     root_run=os.environ.get('RUN_ID') or str(uuid.uuid4())
     if not re.fullmatch(r'[a-zA-Z0-9_.:-]{1,100}',root_run):raise SystemExit('Invalid RUN_ID')
-    configs=json.loads((ROOT/'config/sources.json').read_text())
     report={'run_id':root_run,'started_at':dt.datetime.now(dt.timezone.utc).isoformat(),'sources':[]}
     began=time.monotonic();api=HTTP(.2)
     for original in configs:
@@ -41,7 +45,9 @@ def main():
         started=False;cursor=None;http=HTTP(config['delay_seconds'])
         try:
             known=[]
-            if args.probe:config.update(max_pages=1,detail_limit=2,page_size=2)
+            if args.probe:
+                if config['adapter'] in ('sedia','euraxess'):
+                    config.update(max_pages=1,detail_limit=2,page_size=2)
             else:
                 response=api_request(api,base,token,'/runs/start',{'run_id':run_id,'source_id':config['id']})
                 run=response['run'];cursor=run.get('cursor')
@@ -50,7 +56,7 @@ def main():
                     report['sources'].append(result);continue
                 started=True
                 known=api_request(api,base,token,'/runs/records?source_id='+config['id'])['results']
-            adapter=collect_sedia if config['adapter']=='sedia' else collect_euraxess
+            adapter=ADAPTERS[config['adapter']]
             records,cursor,errors,scanned,capped=adapter(config,http,known,cursor)
             result.update(errors=sorted(set(errors)),scanned=scanned,capped=capped)
             if not args.probe:

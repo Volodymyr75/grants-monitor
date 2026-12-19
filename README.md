@@ -24,8 +24,12 @@
 |---|---|
 | [EU Funding & Tenders](https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/home) | Відкриті й майбутні конкурси Horizon Europe через офіційний SEDIA API. |
 | [EURAXESS](https://euraxess.ec.europa.eu/jobs/search) | Публічні postdoc-картки з дозволених сторінок списку та деталей. |
+| [НФДУ](https://nrfu.org.ua/contests/current-calls/) | Оголошені конкурси, PDF-умови та відібрані офіційні анонси. |
+| [Humboldt Foundation](https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship) | Humboldt Research Fellowship, оголошені раунди. |
+| [European Mathematical Society](https://euromathsoc.org/committee-european-solidarity) | European Solidarity, індивідуальні travel grants для математиків. |
+| [ScienceForUkraine](https://scienceforukraine.eu/mtg/) | Micro Travel Grants, фінансування участі в конференціях. |
 
-Збір обмежений порціями й правилами доступу джерел. Повне охоплення всіх конкурсів та конференційних грантів потребує додаткових адаптерів. Деталі — [docs/sources.md](docs/sources.md).
+Збір обмежений порціями й правилами доступу джерел. Чотири додаткові джерела пройшли локальну реальну пробу 19.12.2026. Повнота охоплення залежить від публічних сторінок, PDF та наявності точних дат. Деталі — [docs/sources.md](docs/sources.md).
 
 ## Архітектура
 
@@ -69,6 +73,7 @@ docs/                 Джерела, бюджет, Make
 
 ```bash
 pnpm install --frozen-lockfile
+python3 -m pip install --require-hashes -r collector/requirements.txt
 pnpm test
 pnpm build
 ```
@@ -89,7 +94,7 @@ python3 -m collector.main --probe
 ## Розгортання та автоматизація
 
 1. Створіть Neon Free проєкт у Frankfurt. Виконайте `pnpm db:migrate` із `DATABASE_URL_UNPOOLED` або `DATABASE_URL` у локальному серверному середовищі. Міграції обліковуються у `schema_migrations`, повторний запуск безпечний.
-2. Імпортуйте репозиторій у Vercel Hobby. Vite, build `pnpm build`, output `dist` та регіон функції `fra1` визначені у `vercel.json`.
+2. Імпортуйте репозиторій у Vercel Hobby. Vite, збірка, output `dist` та регіон функції `fra1` визначені у `vercel.json`. У production Vercel після успішної збірки застосовує міграції через `pnpm db:migrate` (потрібні системна змінна `VERCEL_ENV` і серверний `DATABASE_URL`). Preview міграції не запускає.
 3. У Vercel Environment Variables додайте `DATABASE_URL` (pooled Neon URI) і `INGEST_TOKEN` (випадковий токен, 32+ символи) до Production. Для генерації токена можна використати `openssl rand -hex 32`.
 4. Перевірте `/api/status` і `/api/opportunities` після деплою. Обидва маршрути повертають JSON, включно з порожнім каталогом.
 5. У GitHub Actions додайте repository variable `API_URL` — production URL без `/api`, та repository secret `INGEST_TOKEN` — той самий токен, що на Vercel. У [Collect grants](https://github.com/Volodymyr75/grants-monitor/actions/workflows/collect.yml) виберіть Run workflow → `all` і перевірте результат.

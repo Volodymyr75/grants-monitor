@@ -1,7 +1,7 @@
 import {test,type TestContext} from 'node:test';
 import assert from 'node:assert/strict';
 import {PGlite} from '@electric-sql/pglite';
-import {readFileSync} from 'node:fs';
+import {readFileSync,readdirSync} from 'node:fs';
 import {handle} from '../server/api.ts';
 import {compileSearch} from '../shared/search.ts';
 import {computedStatus,type Opportunity} from '../shared/model.ts';
@@ -9,7 +9,8 @@ import type {Database} from '../server/db.ts';
 const token='test-only-token-with-more-than-32-characters';
 async function setup(t:TestContext){
  const sql=new PGlite();await sql.waitReady;t.after(()=>sql.close());
- await sql.exec(readFileSync(new URL('../migrations/neon/001_catalog.sql',import.meta.url),'utf8'));
+ const migrations=new URL('../migrations/neon/',import.meta.url);
+ for(const name of readdirSync(migrations).filter(name=>name.endsWith('.sql')).sort())await sql.exec(readFileSync(new URL(name,migrations),'utf8'));
  const db:Database={query:(query,params)=>sql.query(query,params),transaction:(work)=>sql.transaction(tx=>work(tx))};
  const env={DB:db,INGEST_TOKEN:token};
  return {sql,db,async call(path:string,payload?:unknown,auth=true){const response=await handle(new Request('https://catalog.test/api'+path,{method:payload?'POST':'GET',headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+token}:{})},body:payload?JSON.stringify(payload):undefined}),env);return {status:response.status,data:await response.json() as any};}};
@@ -81,4 +82,32 @@ test('expired lease fences old runner, atomic rollback leaves no partial receipt
  // Exercise rollback after a real trigger failure within batch, as D1.batch does.
  await assert.rejects(db.transaction(async tx=>{ await tx.query("INSERT INTO ingest_batches VALUES('bad','run2','eu-funding','hash',now())"); await tx.query('THIS IS INVALID SQL'); }));
  assert.equal((await db.query("SELECT count(*)::int n FROM ingest_batches WHERE batch_id='bad'")).rows[0].n,0);
+});
+
+test('new sources can import, filter, record history and complete bootstrap independently',async(t)=>{
+ const {call}=await setup(t);
+ const sourceIds=['nrfu','humboldt','ems','scienceforukraine'];
+ const status=await call('/status');
+ assert.equal(status.data.sources.length,6);
+ for(const source of sourceIds){
+   const run='run-'+source;
+   const started=await call('/runs/start',{run_id:run,source_id:source});
+   assert.equal(started.status,200);assert.equal(started.data.run.initial_import,true);
+   const data=sample();data.kind=source==='ems'||source==='scienceforukraine'?'conference':'grant';
+   if(source==='nrfu')data.document_sha256='a'.repeat(64);
+   const packet={run_id:run,source_id:source,batch_id:run+':one',records:[{external_id:'same-external-id',data,raw:'synthetic test source'}]};
+   assert.equal((await call('/ingest',packet)).status,200);
+   assert.equal((await call('/ingest',packet)).data.replayed,true);
+   data.deadlines[0].value='2027-03-15';
+   if(source==='nrfu')data.document_sha256='b'.repeat(64);
+   assert.equal((await call('/ingest',{...packet,batch_id:run+':two'})).status,200);
+   const results=await call('/opportunities?source='+source);
+   assert.equal(results.data.total,1);assert.equal(results.data.items[0].has_changes,true);
+   if(source==='nrfu')assert.ok((await call('/opportunities/'+results.data.items[0].id)).data.changes.some((change:any)=>change.field==='document_sha256'));
+   assert.equal((await call('/runs/finish',{run_id:run,state:'success',error:null,cursor:'0'})).status,200);
+   const next=await call('/runs/start',{run_id:run+'-repeat',source_id:source});
+   assert.equal(next.data.run.initial_import,false);
+ }
+ assert.equal((await call('/opportunities')).data.total,4);
+ assert.equal((await call('/opportunities?source=other')).status,400);
 });

@@ -6,6 +6,7 @@ export type Opportunity = {
  programme: string|null; topics: string[]; source_status: typeof statuses[number]; published_at: string|null; opens_at: string|null;
  primary_url: string; funding: {amount_min:number|null; amount_max:number|null; total_budget:number|null; currency:string|null; original:string|null};
  eligibility: {text:string|null; applicant_type:string|null; geography:string|null; evidence_url:string|null}; deadlines: Deadline[];
+ document_sha256?: string;
 };
 export class InputError extends Error {}
 export function required(value: unknown, max=200): string {
@@ -32,8 +33,10 @@ export function validateOpportunity(v: unknown): Opportunity {
   return {stage,value,precision:d.precision,timezone:nullable(d.timezone,100),original:nullable(d.original,1000)};
  });
  if(!x.funding||!x.eligibility) throw new InputError('Потрібні funding та eligibility, невідомі поля — null.');
+ if(x.document_sha256!==undefined&&(typeof x.document_sha256!=='string'||!/^[a-f0-9]{64}$/.test(x.document_sha256)))throw new InputError('Некоректний відбиток документа.');
  const number=(v:unknown)=>{if(v===null)return null;if(typeof v!=='number'||!Number.isFinite(v)||v<0)throw new InputError('Некоректна сума.');return v;};
  return {title:required(x.title,1000),description:required(x.description,50000),summary:nullable(x.summary,3000),kind:x.kind,
+ ...(x.document_sha256!==undefined?{document_sha256:x.document_sha256}:{}),
  organizer:nullable(x.organizer,1000),programme:nullable(x.programme,1000),topics:x.topics.map(t=>required(t,200)).sort(),source_status:x.source_status,
  published_at:date(x.published_at),opens_at:date(x.opens_at),primary_url:safeUrl(x.primary_url),deadlines,
  funding:{amount_min:number(x.funding.amount_min),amount_max:number(x.funding.amount_max),total_budget:number(x.funding.total_budget),currency:nullable(x.funding.currency,10),original:nullable(x.funding.original)},
