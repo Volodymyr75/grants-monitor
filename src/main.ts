@@ -6,7 +6,14 @@ const label=(v:unknown)=>escape(labels[String(v)]??v);
 const date=(v:unknown)=>v?escape(String(v).length===10?String(v):new Date(String(v)).toLocaleString('uk-UA')):'Не вказано';
 const sourceLink=(v:unknown)=>{try{const u=new URL(String(v));return ['http:','https:'].includes(u.protocol)?escape(u.href):'#';}catch{return '#';}};
 let generation=0;
-async function api(path:string){const r=await fetch('/api'+path);const data=await r.json();if(!r.ok)throw new Error(data.error??'Не вдалося отримати дані.');return data;}
+async function api(path:string){
+ const response=await fetch('/api'+path);
+ const fallback=response.ok?'Сервер повернув некоректну відповідь.':`Сервіс тимчасово недоступний (HTTP ${response.status}). Повторіть спробу пізніше.`;
+ let data:any;
+ try{data=await response.json();}catch{throw new Error(fallback);}
+ if(!response.ok)throw new Error(typeof data?.error==='string'?data.error:fallback);
+ return data;
+}
 function shell(active:string){app.innerHTML=`<header><a class="brand" href="/">◈ <span>Монітор грантів<small>Дослідницькі можливості</small></span></a><nav aria-label="Головне меню"><a class="${active==='catalog'?'active':''}" href="/">Каталог</a><a class="${active==='status'?'active':''}" href="/?view=status">Моніторинг <span class="dot"></span></a></nav></header><main id="main"></main><footer>Публічні джерела · Оригінальні тексти · Історія змін<span>Остаточні умови перевіряйте у першоджерелі.</span></footer>`;}
 function badge(s:unknown){return `<span class="badge ${escape(s)}">${label(s)}</span>`;}
 function options(values:string[],current:string|null,empty:string){return `<option value="">${empty}</option>`+values.map(v=>`<option value="${v}" ${v===current?'selected':''}>${label(v)}</option>`).join('');}
