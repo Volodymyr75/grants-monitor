@@ -1,0 +1,4 @@
+[
+  {"id":"eu-funding","name":"EU Funding & Tenders","url":"https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/home","adapter":"sedia","enabled":true,"page_size":40,"max_pages":1,"detail_limit":120,"programme":"43108390","delay_seconds":1.0},
+  {"id":"euraxess","name":"EURAXESS","url":"https://euraxess.ec.europa.eu/jobs/search","adapter":"euraxess","enabled":true,"max_pages":6,"detail_limit":40,"delay_seconds":1.5}
+]

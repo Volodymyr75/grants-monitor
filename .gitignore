@@ -1,0 +1,23 @@
+node_modules/
+dist/
+.wrangler/
+.env
+.env.*
+!.env.example
+.dev.vars
+__pycache__/
+*.pyc
+*.sqlite*
+backups/
+reports/
+.DS_Store
+.vercel/
+.pnpm-store/
+# Local planning and old Cloudflare development files.
+CODEX_IMPLEMENTATION.md
+PROGRESS.md
+AGENTS.md
+wrangler.jsonc
+worker/
+migrations/0001_catalog.sql
+migrations/0002_bootstrap.sql

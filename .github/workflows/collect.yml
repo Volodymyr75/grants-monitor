@@ -1,0 +1,46 @@
+name: Collect grants
+on:
+  schedule:
+    - cron: '17 6,18 * * *'
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Optional Make correlation ID (letters, digits, dots, colon, dash)'
+        required: false
+        type: string
+      source:
+        type: choice
+        options: [all, eu-funding, euraxess]
+        default: all
+permissions:
+  contents: read
+concurrency:
+  group: grants-collection
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: vars.API_URL != '' && (github.event_name != 'schedule' || (vars.SCHEDULER != 'make' && ((vars.SYNC_FREQUENCY == 'daily' && github.event.schedule == '17 6 * * *') || (vars.SYNC_FREQUENCY != 'daily' && github.event.schedule == '17 6,18 * * *'))))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Collect and import
+        env:
+          API_URL: ${{ vars.API_URL }}
+          INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
+          MAKE_CALLBACK_URL: ${{ secrets.MAKE_CALLBACK_URL }}
+          MAKE_CALLBACK_KEY: ${{ secrets.MAKE_CALLBACK_KEY }}
+          RUN_ID: ${{ inputs.run_id || format('gh-{0}-{1}', github.run_id, github.run_attempt) }}
+          SOURCE: ${{ inputs.source || 'all' }}
+        run: python3 -m collector.main --source "$SOURCE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: collection-report
+          path: reports/last-run.json
+          retention-days: 7
+          if-no-files-found: ignore

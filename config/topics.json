@@ -1,0 +1,8 @@
+{
+  "keywords": ["machine learning", "artificial intelligence", "deep learning", "scientific machine learning", "fluid mechanics", "fluid dynamics", "aerodynamics", "hydrodynamics", "computational fluid dynamics", "CFD", "turbulence", "physics-informed neural networks", "surrogate modelling", "reduced-order modelling", "multiphysics"],
+  "translations": {
+    "машинне навчання": ["machine learning"], "штучний інтелект": ["artificial intelligence", "AI"], "ші": ["artificial intelligence"],
+    "гідродинаміка": ["hydrodynamics", "fluid dynamics"], "аеродинаміка": ["aerodynamics"], "турбулентність": ["turbulence"],
+    "механіка рідин": ["fluid mechanics"], "глибоке навчання": ["deep learning"], "математика": ["mathematics", "mathematical"]
+  }
+}
