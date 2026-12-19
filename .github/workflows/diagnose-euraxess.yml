@@ -1,0 +1,27 @@
+name: Diagnose EURAXESS
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/diagnose_euraxess.py
+      - .github/workflows/diagnose-euraxess.yml
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check normal HTTP session and advertised pagination
+        run: python3 -m scripts.diagnose_euraxess
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: euraxess-diagnostic
+          path: reports/euraxess-diagnostic.json
+          retention-days: 7
