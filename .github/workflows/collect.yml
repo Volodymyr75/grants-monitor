@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   collect:
-    if: vars.API_URL != '' && (github.event_name != 'schedule' || vars.SCHEDULER != 'make')
+    if: github.event_name != 'schedule' || vars.SCHEDULER != 'make'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -30,7 +30,7 @@ jobs:
       - run: python3 -m pip install --require-hashes -r collector/requirements.txt
       - name: Collect and import
         env:
-          API_URL: ${{ vars.API_URL }}
+          API_URL: ${{ vars.API_URL || 'https://grants-monitor.vercel.app' }}
           INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
           MAKE_CALLBACK_URL: ${{ secrets.MAKE_CALLBACK_URL }}
           MAKE_CALLBACK_KEY: ${{ secrets.MAKE_CALLBACK_KEY }}

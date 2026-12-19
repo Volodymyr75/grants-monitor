@@ -97,7 +97,7 @@ python3 -m collector.main --probe
 2. Імпортуйте репозиторій у Vercel Hobby. Vite, збірка, output `dist` та регіон функції `fra1` визначені у `vercel.json`. У production Vercel після успішної збірки застосовує міграції через `pnpm db:migrate` (потрібні системна змінна `VERCEL_ENV` і серверний `DATABASE_URL`). Preview міграції не запускає.
 3. У Vercel Environment Variables додайте `DATABASE_URL` (pooled Neon URI) і `INGEST_TOKEN` (випадковий токен, 32+ символи) до Production. Для генерації токена можна використати `openssl rand -hex 32`.
 4. Перевірте `/api/status` і `/api/opportunities` після деплою. Обидва маршрути повертають JSON, включно з порожнім каталогом.
-5. У GitHub Actions додайте repository variable `API_URL` — production URL без `/api`, та repository secret `INGEST_TOKEN` — той самий токен, що на Vercel. У [Collect grants](https://github.com/Volodymyr75/grants-monitor/actions/workflows/collect.yml) виберіть Run workflow → `all` і перевірте результат.
+5. У GitHub Actions додайте repository secret `INGEST_TOKEN` — той самий токен, що на Vercel. Стандартна адреса API — `https://grants-monitor.vercel.app`; змінна `API_URL` (URL без `/api`) потрібна лише для іншого середовища. У [Collect grants](https://github.com/Volodymyr75/grants-monitor/actions/workflows/collect.yml) виберіть Run workflow → `all` і перевірте результат.
 
 Підготовлено один плановий запуск щодня о 06:17 UTC. Ручний запуск доступний у будь-який час. `SCHEDULER=make` передає керування розкладом Make. Стандартні hosted runners у публічних GitHub-репозиторіях не списують спільний обчислювальний бюджет акаунта; окремо контролюються ліміти зберігання артефактів, Vercel та Neon. Деталі — [docs/hosting.md](docs/hosting.md).
 

@@ -54,7 +54,7 @@ Production: [grants-monitor.vercel.app](https://grants-monitor.vercel.app/). Р�
 
 ## Наступні кроки
 
-1. Підтвердити `INGEST_TOKEN` у GitHub Actions Secrets та `API_URL` у Variables власником репозиторію.
+1. Підтвердити `INGEST_TOKEN` у GitHub Actions Secrets. Production API URL задано за замовчуванням; `API_URL` доступна як необов’язкове перевизначення.
 2. Запустити Collect grants (`workflow_dispatch`, `all`) і перевірити журнал збирача, появу реальних записів, пошук, картку можливості та повторний імпорт у Neon.
 3. Перевірити фактичні щоденні запуски о 06:17 UTC та зафіксувати тривалість, кількість записів, помилки джерел і споживання квот.
 4. Провести незалежне backup/restore на окремій тестовій базі, перевірити адаптивний інтерфейс з актуальними даними.
