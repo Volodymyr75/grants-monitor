@@ -6,7 +6,7 @@
 |---|---|
 | [Vercel Hobby](https://vercel.com/pricing) | 1 млн invocations, 4 CPU-години, 360 GB-годин пам'яті, 100 GB CDN transfer на місяць; 1 млн CDN запитів. Персональне некомерційне використання ([умови](https://vercel.com/legal/terms)). |
 | [Neon Free](https://neon.com/pricing) | 1 GB на проєкт, 100 CU-годин/місяць, 5 GB мережевої передачі; scale-to-zero при простої. |
-| [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions) | Стандартні hosted runners у public repo безкоштовні. Для private діє бюджет акаунта; перевірити стан перед використанням. |
+| [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions) | Стандартні hosted runners у public repo безкоштовні й не витрачають спільний compute-бюджет. Для приватних репозиторіїв GitHub Free має спільний бюджет $12/місяць; артефакти та cache мають окремі квоти. |
 | [Make Free](https://www.make.com/en/pricing) | 1000 credits/місяць; фактична витрата залежить від модулів. Перевірити перед перемиканням. |
 
 ## Оцінка
@@ -18,4 +18,4 @@
 - Історія технічних запусків зберігається 90 днів, ключі пакетів 30 днів. GitHub report artifacts 7 днів. Для public repo GitHub може відключити schedule після 60 днів неактивності ([schedule](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)).
 - Make приблизно 60 × 7 ≈ 420 кредитів на місяць плюс перевірки загублених callback і можливі помилки. Сценарій ще не перевірений.
 
-Схема з `migrations/neon/001_catalog.sql` використовує нативний PostgreSQL GIN/tsvector і транзакції. Старі локальні D1 файли є архівом першої реалізації. Підключення, production деплой, повна збірка та restore мають бути підтверджені окремо.
+Схема з `migrations/neon/001_catalog.sql` використовує нативний PostgreSQL GIN/tsvector і транзакції. Старі локальні D1 файли є архівом першої реалізації. Станом на 19.12.2026 production-деплой, зв'язок API з Neon та CI підтверджено. Повний хмарний збір, його фактичні квоти та restore очікують перевірки.

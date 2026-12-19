@@ -1,27 +1,110 @@
-# Монітор наукових грантів
+# Grants Monitor — Монітор наукових грантів
 
-Невеликий некомерційний довідник відкритих і майбутніх грантів та postdoc-позицій. Український каталог з оригінальними текстами, дедлайнами, повнотекстовим пошуком та історією змін.
+**Вебкаталог наукових грантів та postdoc-позицій із повнотекстовим пошуком, дедлайнами й історією змін.**
 
-**Архітектура:** Vite/TypeScript на Vercel Hobby, Node.js Functions у `api/`, Neon PostgreSQL, Python 3.12 та GitHub Actions. Make може керувати запуском через workflow dispatch і callback. Секрети залишаються у серверному середовищі.
+*A public portfolio project for discovering and monitoring research funding opportunities, with a scheduled Python data pipeline, a PostgreSQL search index, and a Ukrainian-language web interface.*
 
-## Хмарний запуск
+[Відкрити сайт](https://grants-monitor.vercel.app/) · [Статус моніторингу](https://grants-monitor.vercel.app/?view=status) · [Стан проєкту](PROJECT_STATUS.md)
 
-1. Створіть Neon Free проєкт у Frankfurt, гілку production. Застосуйте `migrations/neon/001_catalog.sql` через `pnpm db:migrate` (потрібен direct connection string у `DATABASE_URL_UNPOOLED` або `DATABASE_URL` у локальному `.env.local`). Міграція ідемпотентна завдяки `schema_migrations`. Якщо схему вже створено цим репозиторієм, повторно виконувати DDL вручну не потрібно.
-2. Імпортуйте цей репозиторій у Vercel під Hobby. Framework Vite, build `pnpm build`, output `dist`, функції `fra1` визначені у `vercel.json`.
-3. У Vercel → Project → Settings → Environment Variables: додайте `DATABASE_URL` (Neon Connect, pooled connection string), `INGEST_TOKEN` (власний випадковий токен, 32+ символи). Застосуйте до Production, виконайте Deploy/Redeploy. Для токена можна використати `openssl rand -hex 32` у власному терміналі. Тримайте значення поза Git, чатами та браузерним кодом.
-4. Перевірте `https://<project>.vercel.app/api/status` і `/api/opportunities`. Обидва мають повернути JSON, навіть при порожньому каталозі. Забезпечте, щоб production URL був доступний GitHub runner.
-5. GitHub → Settings → Secrets and variables → Actions. Додайте variable `API_URL` = production Vercel URL без `/api`, secret `INGEST_TOKEN` = той самий токен, що на Vercel. У Actions → Collect grants → Run workflow запустіть `all`. Перевірте статус, пошук та збереження записів. Далі workflow працює о 06:17 та 18:17 UTC; `SYNC_FREQUENCY=daily` залишає ранок. `SCHEDULER=make` відключає плановий збір GitHub на користь Make.
+[![CI](https://github.com/Volodymyr75/grants-monitor/actions/workflows/check.yml/badge.svg)](https://github.com/Volodymyr75/grants-monitor/actions/workflows/check.yml)
 
-## Локальна розробка й тести
+> **Поточний етап (19.12.2026)** — застосунок та API розгорнуті, хмарна база підключена, CI проходить. Каталог очікує перший повний імпорт через GitHub Actions. Підготовлений розклад — двічі на день. Фактичний автоматичний цикл ще треба підтвердити.
 
-Потрібні Node 24, pnpm 11.25 та Python 3.12. `pnpm install --frozen-lockfile`, `pnpm test`, `pnpm build`.
+## Що вміє проєкт
 
-Автоматичні TypeScript-тести використовують PostgreSQL у пам’яті через PGlite. Python-тести працюють на збережених відповідях реальних джерел. Для локального запуску підключіть окрему dev-гілку Neon через `.env.local` (приклад у `.env.example`), `pnpm db:migrate`, `pnpm api:dev` і в іншому терміналі `pnpm dev`. Vite проксіює API на порт 8787. Перевірка мережі джерел без запису: `python3 -m collector.main --probe`.
+- Збирає публічні записи про відкриті й майбутні конкурси та postdoc-позиції з налаштованих джерел.
+- Зберігає оригінальні назви, описи, умови участі, відомі бюджети й дедлайни з точністю джерела.
+- Підтримує пошук за словами, фразами, `AND`/`OR`/`NOT` та українськими відповідниками ключових термінів.
+- Фільтрує за типом, джерелом, статусом і датами; сортує за релевантністю, новизною та строками подання.
+- Веде історію змін, дату останньої перевірки й стан кожного запуску. Пакетний імпорт є ідемпотентним та захищеним токеном.
 
-Для ручного збору встановіть `API_URL` та `INGEST_TOKEN` у середовищі runner і виконайте `python3 -m collector.main --source all`. Для малої наскрізної проби збережіть реальний probe report і запустіть `python3 -m scripts.smoke` на тестовому API; він позначає порції як partial/manual_probe, а повтор їх пакетів перевіряє на ідемпотентність.
+## Джерела
 
-## Резервування та обмеження
+| Джерело | Початкове покриття |
+|---|---|
+| [EU Funding & Tenders](https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/home) | Відкриті й майбутні конкурси Horizon Europe через офіційний SEDIA API. |
+| [EURAXESS](https://euraxess.ec.europa.eu/jobs/search) | Публічні postdoc-картки з дозволених сторінок списку та деталей. |
 
-Використовуйте direct Neon connection (server-only secret) для `pg_dump --format=custom` у приватне сховище. Перевірте відновлення через `pg_restore` на окремій порожній гілці/базі. Free має обмежений вбудований history retention, тому зберігайте незалежні копії. Не відновлюйте поверх production для проби. Фактичний перевірений restore є критерієм готовності деплою.
+Збір обмежений порціями й правилами доступу джерел. Повне охоплення всіх конкурсів та конференційних грантів потребує додаткових адаптерів. Деталі — [docs/sources.md](docs/sources.md).
 
-Докладно: [джерела](docs/sources.md), [хостинг та бюджет](docs/hosting.md), [Make](docs/make.md). Початкові джерела мають обмежене покриття: Horizon Europe та явні postdoc-картки EURAXESS. Конференційне фінансування потребує додаткових адаптерів. Каталог публічний, записи та технічні операції імпорту захищені токеном; приватний доступ до читання можна додати окремо.
+## Архітектура
+
+```mermaid
+flowchart LR
+    S["Джерела грантів"] --> C["Python-збирач"]
+    A["GitHub Actions"] --> C
+    C -->|"Захищений пакетний імпорт"| API["Vercel Node.js API"]
+    API <-->|"SQL / GIN / транзакції"| DB[("Neon PostgreSQL")]
+    UI["Vite + TypeScript"] -->|"Пошук і статус"| API
+```
+
+| Компонент | Технології |
+|---|---|
+| Frontend | Vite, TypeScript, CSS, Vercel |
+| Backend | Node.js 24, TypeScript, Web-standard HTTP API, `pg` |
+| Database | Neon PostgreSQL, JSONB, tsvector, GIN, SQL-міграції |
+| Data pipeline | Python 3.12, HTTP/API та HTML-адаптери, GitHub Actions |
+| Tests | Node Test Runner, PGlite (PostgreSQL), Python `unittest` |
+| Hosting | Vercel Hobby + Neon Free, Frankfurt |
+
+## Структура репозиторію
+
+```text
+src/                  Український вебінтерфейс
+api/                  Vercel Function (вхідна точка)
+server/               HTTP API, транзакційний імпорт, PostgreSQL
+shared/               Модель даних і пошуковий синтаксис
+collector/            Python-збирач та адаптери джерел
+config/               Реєстр джерел і тематичний словник
+migrations/neon/      SQL-міграції PostgreSQL
+scripts/              Локальний API, міграція, smoke-перевірка
+tests/                API, search, build і adapter tests
+.github/workflows/    CI та автоматичний збір
+docs/                 Джерела, бюджет, Make
+```
+
+## Локальна розробка
+
+Потрібні Node.js 24, pnpm 11.25 та Python 3.12.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm test
+pnpm build
+```
+
+Для запуску використайте окрему dev-гілку Neon. Скопіюйте `.env.example` у `.env.local` і заповніть серверні параметри підключення, потім виконайте міграцію.
+
+```bash
+pnpm db:migrate
+pnpm api:dev
+```
+
+В іншому терміналі запустіть `pnpm dev`. Vite проксіює API на порт 8787. TypeScript-тести використовують PostgreSQL у пам’яті через PGlite, а Python-тести — збережені реальні відповіді джерел. Перевірка доступності джерел без запису у базу:
+
+```bash
+python3 -m collector.main --probe
+```
+
+## Розгортання та автоматизація
+
+1. Створіть Neon Free проєкт у Frankfurt. Виконайте `pnpm db:migrate` із `DATABASE_URL_UNPOOLED` або `DATABASE_URL` у локальному серверному середовищі. Міграції обліковуються у `schema_migrations`, повторний запуск безпечний.
+2. Імпортуйте репозиторій у Vercel Hobby. Vite, build `pnpm build`, output `dist` та регіон функції `fra1` визначені у `vercel.json`.
+3. У Vercel Environment Variables додайте `DATABASE_URL` (pooled Neon URI) і `INGEST_TOKEN` (випадковий токен, 32+ символи) до Production. Для генерації токена можна використати `openssl rand -hex 32`.
+4. Перевірте `/api/status` і `/api/opportunities` після деплою. Обидва маршрути повертають JSON, включно з порожнім каталогом.
+5. У GitHub Actions додайте repository variable `API_URL` — production URL без `/api`, та repository secret `INGEST_TOKEN` — той самий токен, що на Vercel. У [Collect grants](https://github.com/Volodymyr75/grants-monitor/actions/workflows/collect.yml) виберіть Run workflow → `all` і перевірте результат.
+
+Підготовлено планові запуски на 06:17 та 18:17 UTC. `SYNC_FREQUENCY=daily` залишає ранковий запуск. `SCHEDULER=make` передає керування розкладом Make. Стандартні hosted runners у публічних GitHub-репозиторіях не списують спільний обчислювальний бюджет акаунта; окремо контролюються ліміти зберігання артефактів, Vercel та Neon. Деталі — [docs/hosting.md](docs/hosting.md).
+
+Для ручного збору встановіть `API_URL` та `INGEST_TOKEN` у середовищі runner і виконайте `python3 -m collector.main --source all`. Для малої наскрізної проби збережіть реальний probe report і запустіть `python3 -m scripts.smoke` на тестовому API.
+
+Секрети зберігаються у Vercel/GitHub Secrets та локальних непублічних env-файлах. У браузер вони не передаються. GET-маршрути каталогу публічні, POST-маршрути імпорту авторизовані.
+
+## Документація
+
+- [PROJECT_STATUS.md](PROJECT_STATUS.md) — готовність компонентів, історія реалізації та виправлення, пріоритетні наступні кроки.
+- [docs/sources.md](docs/sources.md) — перевірки та реальні обмеження джерел.
+- [docs/hosting.md](docs/hosting.md) — хмарні тарифи, оцінка витрат та експлуатація.
+- [docs/make.md](docs/make.md) — альтернативне керування збором через Make.
+
+Резервні копії PostgreSQL можна створювати через `pg_dump --format=custom` із прямим підключенням і зберігати приватно. Відновлення потрібно перевірити через `pg_restore` на окремій порожній гілці або базі. На Free вбудоване відновлення має короткий строк зберігання. Фактичний тест backup/restore залишається в плані.
