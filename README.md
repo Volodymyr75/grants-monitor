@@ -8,7 +8,7 @@
 
 [![CI](https://github.com/Volodymyr75/grants-monitor/actions/workflows/check.yml/badge.svg)](https://github.com/Volodymyr75/grants-monitor/actions/workflows/check.yml)
 
-> **Поточний етап (19.12.2026)** — застосунок та API розгорнуті, хмарна база підключена, CI проходить. Перший хмарний збір імпортував 45 записів із п’яти джерел; EURAXESS повернув HTTP 403. Підготовлений розклад — один раз на день. Фактичний автоматичний цикл ще треба підтвердити.
+> **Поточний етап (19.12.2026)** — застосунок та API розгорнуті, хмарна база підключена, CI проходить. Перший хмарний збір імпортував 45 записів із п’яти джерел; EURAXESS повернув HTTP 403 на пагінації; виправлено парсер актуальної розмітки й обмежено збір першою доступною сторінкою. Підготовлений розклад — один раз на день. Фактичний автоматичний цикл ще треба підтвердити.
 
 ## Що вміє проєкт
 
@@ -23,7 +23,7 @@
 | Джерело | Початкове покриття |
 |---|---|
 | [EU Funding & Tenders](https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/home) | Відкриті й майбутні конкурси Horizon Europe через офіційний SEDIA API. |
-| [EURAXESS](https://euraxess.ec.europa.eu/jobs/search) | Публічні postdoc-картки з дозволених сторінок списку та деталей. |
+| [EURAXESS](https://euraxess.ec.europa.eu/jobs/search) | Postdoc-картки з першої доступної публічної сторінки та повторна перевірка відомих активних записів. Пагінація обмежена через HTTP 403. |
 | [НФДУ](https://nrfu.org.ua/contests/current-calls/) | Оголошені конкурси, PDF-умови та відібрані офіційні анонси. |
 | [Humboldt Foundation](https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship) | Humboldt Research Fellowship, оголошені раунди. |
 | [European Mathematical Society](https://euromathsoc.org/committee-european-solidarity) | European Solidarity, індивідуальні travel grants для математиків. |

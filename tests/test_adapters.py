@@ -63,5 +63,34 @@ class AdapterTests(unittest.TestCase):
         with self.assertRaisesRegex(SourceError,'http_403:robots'):
             collect_euraxess({'url':'https://euraxess.ec.europa.eu/jobs/search','max_pages':6,'detail_limit':40},FakeHTTP(),[],None)
 
+    def test_euraxess_current_title_markup_and_schema_failure(self):
+        # Current EURAXESS page header uses a generic h1 and an actual title div.
+        content='''<h1 class="ecl-page-header__title">Job offer</h1>
+        <div class="euraxess-page-header"><div class="ecl-content-block__title">Postdoctoral position in partial differential equations</div></div>
+        <section><h2 id="offer-description">Offer Description</h2><p>Research in mathematics.</p></section>
+        <dl><dt>Organisation/Company</dt><dd>Lunds universitet</dd>
+        <dt>Application Deadline</dt><dd><time datetime="2027-01-12T22:59:59+00:00">12 Jan 2027 - 22:59 (UTC)</time></dd></dl>'''
+        result=normalize_euraxess(content,'https://euraxess.ec.europa.eu/jobs/488851')['data']
+        self.assertEqual(result['title'],'Postdoctoral position in partial differential equations')
+        self.assertEqual(result['kind'],'postdoc')
+        self.assertEqual(result['deadlines'][0]['value'],'2027-01-12T22:59:59Z')
+        with self.assertRaisesRegex(SourceError,'schema_changed'):
+            normalize_euraxess('<h1>Job offer</h1>','https://euraxess.ec.europa.eu/jobs/488851')
+
+    def test_euraxess_front_page_mode_ignores_blocked_cursor(self):
+        root='https://euraxess.ec.europa.eu'
+        responses={root+'/robots.txt': (FIXTURES/'euraxess-robots.txt').read_text(),
+                   root+'/jobs/search': (FIXTURES/'euraxess-list.html').read_text()+'<a rel="next" href="?page=1">Next</a>',
+                   root+'/jobs/480392': (FIXTURES/'euraxess-postdoc.html').read_text()}
+        class FakeHTTP:
+            def request(self,url):
+                return responses[url]  # Any request for the blocked page fails the test.
+        records,cursor,errors,scanned,capped=collect_euraxess({'url':root+'/jobs/search','max_pages':1,'front_page_only':True,'detail_limit':40},FakeHTTP(),[],'1')
+        self.assertEqual(len(records),1)
+        self.assertEqual(cursor,'0')
+        self.assertEqual(errors,[])
+        self.assertEqual(scanned,10)
+        self.assertFalse(capped)
+
 
 if __name__=='__main__':unittest.main()

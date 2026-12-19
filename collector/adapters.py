@@ -162,7 +162,14 @@ def euraxess_links(content):
 
 def normalize_euraxess(content, url):
     document = Document(content)
-    title = next((n.text() for n in document.root.all('h1') if 'ecl-content-block__title' in n.attrs.get('class','')), None)
+    # Current cards place the actual vacancy title in the page-header content
+    # block (a div); the h1 is the generic "Job offer" heading. Older cards
+    # used an h1 with the same title class.
+    header = next((n for n in document.root.all() if 'euraxess-page-header' in n.attrs.get('class','').split()), None)
+    scope = header if header is not None else document.root
+    title = next((n.text() for n in scope.all() if 'ecl-content-block__title' in n.attrs.get('class','').split() and n.text()), None)
+    if not title:
+        raise SourceError('schema_changed')
     fields = {}
     date_node = None
     for dl in document.root.all('dl'):
@@ -179,7 +186,7 @@ def normalize_euraxess(content, url):
         heading=next((n for n in document.root.all('h2') if n.attrs.get('id')==name),None)
         return heading.parent.text().removeprefix(heading.text()).strip() if heading else ''
     description=section('offer-description')
-    kind='grant' if '/funding/' in url or 'funding' in document.root.text()[:100].lower() else 'postdoc'
+    kind='grant' if '/funding/' in urllib.parse.urlsplit(url).path else 'postdoc'
     if kind=='postdoc' and not re.search(r'post[ -]?doc', (title or '')+' '+fields.get('Positions',''),re.I):
         return None  # R2 alone is insufficient; hosting invitations are not funded postdocs.
     data=blank(title,description,kind,url)
@@ -324,7 +331,8 @@ def collect_euraxess(config, http, known, cursor):
         robots = http.request('https://euraxess.ec.europa.eu/robots.txt')
     except SourceError as exc:
         raise SourceError(f'{exc}:robots') from None
-    page = max(0, int(cursor or 0))
+    front_page_only = config.get('front_page_only', False)
+    page = 0 if front_page_only else max(0, int(cursor or 0))
     records, errors, seen = [], [], set()
     scanned = 0
     next_page = page
@@ -381,6 +389,9 @@ def collect_euraxess(config, http, known, cursor):
             # later blocked page must not discard the earlier verified records.
             if not fetch_details(found):
                 capped = True
+                break
+            if front_page_only:
+                next_page = 0
                 break
             next_page += 1
             if not found or 'rel="next"' not in content and not re.search(r'>\s*Next\s*<', content):

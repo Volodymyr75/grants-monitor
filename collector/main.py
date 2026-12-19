@@ -46,7 +46,7 @@ def main():
         try:
             known=[]
             if args.probe:
-                if config['adapter'] in ('sedia','euraxess'):
+                if config['adapter'] in ('sedia','euraxess') and not config.get('front_page_only'):
                     config.update(max_pages=1,detail_limit=2,page_size=2)
             else:
                 response=api_request(api,base,token,'/runs/start',{'run_id':run_id,'source_id':config['id']})

@@ -4,6 +4,12 @@
 
 Production: [grants-monitor.vercel.app](https://grants-monitor.vercel.app/). Репозиторій: [Volodymyr75/grants-monitor](https://github.com/Volodymyr75/grants-monitor).
 
+## Відновлення EURAXESS — 19.12.2026
+
+- Другий [ручний запуск EURAXESS](https://github.com/Volodymyr75/grants-monitor/actions/runs/50510286522) підтвердив HTTP 403 на `list_page_1` після успішного читання першої сторінки. Через змінену HTML-розмітку карток попередній парсер пропускав справжні postdoc.
+- Виправлено парсинг заголовка; обмежено збір першою публічною сторінкою, повторна перевірка відомих активних карток збережена. Повний каталог EURAXESS недоступний у цьому режимі.
+- Реальна локальна проба першої сторінки: 10 посилань, 5 postdoc, `success`, 9.14 с, 7 запитів. Перевірено реальний імпорт п’яти записів, пошук `partial differential equations` (1) та повтор пакета у тимчасовому PGlite. Очікується повторна production-перевірка EURAXESS.
+
 ## Перший production-збір — 19.12.2026
 
 - [Ручний Collect grants](https://github.com/Volodymyr75/grants-monitor/actions/runs/50505930941) імпортував 45 реальних записів: EU Funding & Tenders — 40, НФДУ — 1, Humboldt — 1, EMS — 2, ScienceForUkraine — 1. EURAXESS повернув HTTP 403, тому загальний job позначено як failure. Усі шість запусків зафіксовано у Neon.
@@ -60,7 +66,7 @@ Production: [grants-monitor.vercel.app](https://grants-monitor.vercel.app/). Р�
 
 ## Наступні кроки
 
-1. Повторити Collect grants лише для `euraxess` після виправлення обробки часткового збору.
+1. Повторити Collect grants лише для `euraxess` після виправлення розмітки й обмеження пагінації.
 2. Перевірити наступний production-імпорт, збереження історії та відсутність дублікатів у Neon.
 3. Перевірити фактичні щоденні запуски о 06:17 UTC та зафіксувати тривалість, кількість записів, помилки джерел і споживання квот.
 4. Провести незалежне backup/restore на окремій тестовій базі, перевірити адаптивний інтерфейс з актуальними даними.
