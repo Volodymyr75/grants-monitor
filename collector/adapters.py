@@ -320,30 +320,75 @@ def collect_sedia(config, http, known, cursor):
 
 
 def collect_euraxess(config, http, known, cursor):
-    robots=http.request('https://euraxess.ec.europa.eu/robots.txt')
-    page=max(0,int(cursor or 0));links={};errors=[];scanned=0
-    for k in known[:config['detail_limit']//2]:links[k['external_id']]=(k['primary_url'],'known')
-    if page>0:
-        newest=euraxess_links(http.request(config['url']));scanned+=len(newest)
-        for external,(link,title) in newest.items():
-            if re.search(r'post[ -]?doc',title,re.I) or '/funding/' in link:links[external]=(link,title)
-    next_page=page
-    for _ in range(config['max_pages']):
-        url=config['url']+('?page='+str(next_page) if next_page else '')
-        if not robots_allowed(robots,url):raise SourceError('robots_disallowed')
-        content=http.request(url); found=euraxess_links(content);scanned+=len(found)
-        for external,(link,title) in found.items():
-            if re.search(r'post[ -]?doc',title,re.I) or '/funding/' in link:links[external]=(link,title)
-        next_page+=1
-        if not found or 'rel="next"' not in content and not re.search(r'>\s*Next\s*<',content):
-            # Drupal pager uses aria-label rather than rel on some versions.
-            if '?page='+str(next_page) not in html.unescape(content):next_page=0;break
-    records=[]
-    for external,(url,_) in list(links.items())[:config['detail_limit']]:
-        if not robots_allowed(robots,url):errors.append('robots_disallowed');continue
+    try:
+        robots = http.request('https://euraxess.ec.europa.eu/robots.txt')
+    except SourceError as exc:
+        raise SourceError(f'{exc}:robots') from None
+    page = max(0, int(cursor or 0))
+    records, errors, seen = [], [], set()
+    scanned = 0
+    next_page = page
+    capped = False
+
+    def fetch_details(links):
+        for external, (url, title) in links.items():
+            if external in seen or not (title == 'known' or re.search(r'post[ -]?doc', title, re.I) or '/funding/' in url):
+                continue
+            if len(seen) >= config['detail_limit']:
+                return False
+            seen.add(external)
+            if not robots_allowed(robots, url):
+                errors.append('robots_disallowed:detail')
+                continue
+            try:
+                record = normalize_euraxess(http.request(url), url)
+                if record:
+                    records.append(record)
+            except SourceError as exc:
+                # Stop requests to this source on an access refusal. Already
+                # verified details remain available for the partial import.
+                if str(exc) == 'http_403':
+                    raise SourceError('http_403:detail') from None
+                errors.append(f'{exc}:detail')
+            except (ValueError, KeyError):
+                errors.append('schema_changed:detail')
+        return True
+
+    def fetch_page(number):
+        nonlocal scanned
+        url = config['url'] + ('?page=' + str(number) if number else '')
+        if not robots_allowed(robots, url):
+            raise SourceError(f'robots_disallowed:list_page_{number}')
         try:
-            record=normalize_euraxess(http.request(url),url)
-            if record:records.append(record)
-        except (SourceError,ValueError,KeyError) as e:errors.append(str(e) if isinstance(e,SourceError) else 'schema_changed')
-    capped=len(links)>config['detail_limit']
-    return records,str(page if capped else next_page),errors,scanned,capped
+            content = http.request(url)
+            found = euraxess_links(content)
+        except SourceError as exc:
+            raise SourceError(f'{exc}:list_page_{number}') from None
+        scanned += len(found)
+        return content, found
+
+    try:
+        known_links = {k['external_id']: (k['primary_url'], 'known') for k in known[:config['detail_limit']//2]}
+        capped = not fetch_details(known_links)
+        if page > 0 and not capped:
+            _, newest = fetch_page(0)
+            capped = not fetch_details(newest)
+        for _ in range(config['max_pages']):
+            if capped:
+                break
+            content, found = fetch_page(next_page)
+            # Process each successfully retrieved page before advancing. A
+            # later blocked page must not discard the earlier verified records.
+            if not fetch_details(found):
+                capped = True
+                break
+            next_page += 1
+            if not found or 'rel="next"' not in content and not re.search(r'>\s*Next\s*<', content):
+                if '?page=' + str(next_page) not in html.unescape(content):
+                    next_page = 0
+                    break
+    except SourceError as exc:
+        if not scanned and not records:
+            raise
+        errors.append(str(exc))
+    return records, str(next_page), errors, scanned, capped
