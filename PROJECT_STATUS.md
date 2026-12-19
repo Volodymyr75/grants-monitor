@@ -9,7 +9,7 @@ Production: [grants-monitor.vercel.app](https://grants-monitor.vercel.app/). Р�
 - Реалізовано НФДУ, Humboldt Research Fellowship, EMS individual travel grants і ScienceForUkraine Micro Travel Grants. Додано чотири джерела через міграцію `002_additional_sources.sql`, вибір у GitHub Actions, фільтр і статуси в інтерфейсі.
 - Реальна проба: НФДУ — 1 анонс після перевірки 10 кандидатів, Humboldt — 1 майбутній раунд, EMS — 2 раунди, ScienceForUkraine — 1 програма з невідомим статусом приймання. Усі чотири завершились `success`. SEDIA — 2, EURAXESS — 0 (`partial/capped` у малій пробі).
 - Локальний наскрізний імпорт реальної проби в тимчасовий PGlite: 7 записів, 6 джерел, 3 конференційні пропозиції, пошук `mathematicians` — 2. Повторний імпорт без дублікатів; перевірено картки та фільтри.
-- 8 TypeScript і 8 Python тестів, typecheck та Vite build пройшли локально. Хмарну міграцію й production-збір потрібно підтвердити окремо.
+- 8 TypeScript і 8 Python тестів, typecheck та Vite build пройшли локально. Після публікації коміту `c21ea6151ebfd7086a43fd30ec8e108cb6f0c2d4` Vercel успішно застосував міграцію: `/api/status` повернув шість джерел, `/api/opportunities?source=nrfu` — HTTP 200. [GitHub CI](https://github.com/Volodymyr75/grants-monitor/actions/runs/50503635758) завершився успішно. Першого production-збору ще немає.
 
 ## Поточна готовність
 
@@ -17,13 +17,13 @@ Production: [grants-monitor.vercel.app](https://grants-monitor.vercel.app/). Р�
 |---|---|---|
 | Vercel-деплой та вебінтерфейс | ✅ Розгорнуто | Production HTML HTTP 200, актуальна збірка Vite. |
 | Node.js API | ✅ Розгорнуто | `/api/status` та `/api/opportunities` повертають HTTP 200; імпорт без токена — HTTP 401. |
-| Neon PostgreSQL | ✅ Підключено | Міграція `001_catalog.sql` успішна, дві зареєстровані системи-джерела, GIN повнотекстовий індекс. |
+| Neon PostgreSQL | ✅ Підключено | Міграції `001_catalog.sql` і `002_additional_sources.sql` успішні, шість зареєстрованих джерел, GIN повнотекстовий індекс. |
 | Пошук, фільтри, дедлайни | ✅ Реалізовано й перевірено локально | API-тести на PostgreSQL та хмарний GET-пошук на порожній базі. |
 | Ідемпотентність, оренда запуску, історія змін | ✅ Реалізовано й перевірено локально | Тести транзакцій, повторного пакета, зміни дедлайну, блокування запусків. |
-| Адаптери SEDIA та EURAXESS | 🟡 Реалізовано і частково перевірено на живих даних | Реальні проби від 14.11 і 19.12; повне покриття джерел обмежене. |
-| GitHub Actions CI | ✅ Працює | 7 TypeScript-тестів, 4 Python-тести, typecheck та Vite build пройшли на GitHub. |
+| Шість адаптерів джерел | 🟡 Реалізовано та перевірено пробами | Чотири нові адаптери успішно повернули 5 реальних записів; повний production-збір очікує запуску. |
+| GitHub Actions CI | ✅ Працює | 8 TypeScript-тестів, 8 Python-тестів, typecheck та Vite build пройшли на GitHub. |
 | GitHub Actions Collect | 🟡 Підготовлено | Workflow schedule/dispatch є в main. Потрібні secrets/variables, перший успішний запуск та перевірка розкладу. |
-| Початкове наповнення production | ⏳ Очікує запуску | 19.12.2026 публічний API показав 0 пропозицій, 0 виконаних запусків і відсутність останнього успіху обох джерел. |
+| Початкове наповнення production | ⏳ Очікує запуску | 19.12.2026 публічний API показав 0 пропозицій, 0 виконаних запусків і відсутність останнього успіху всіх шести джерел. |
 | Backup/restore | ⏳ Очікує перевірки | Інструкція в README; фактичне відновлення не протестовано. |
 | Make | 🟡 Підготовлено | Dispatch, callback та інструкція. Живий сценарій не налаштовано. |
 
