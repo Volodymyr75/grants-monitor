@@ -10,7 +10,7 @@ on:
         type: string
       source:
         type: choice
-        options: [all, eu-funding, euraxess, nrfu, humboldt, ems, scienceforukraine]
+        options: [all, eu-funding, euraxess, nrfu, humboldt, ems, scienceforukraine, kth, tum, ethz, jobbnorge, aalto]
         default: all
 permissions:
   contents: read

@@ -86,6 +86,7 @@ export async function finishRun(db:Database,b:any) {
   const run=id(b.run_id);
   if(!['success','partial','failed'].includes(b.state))throw new InputError('Некоректний стан запуску.');
   const error=b.error===null?null:id(b.error),cursor=b.cursor==null?null:required(b.cursor,2000);
+  const coverage=validateCoverage(b.coverage,b.state);
   return db.transaction(async tx=>{
     const initial=await runById(tx,run);
     if(!initial)return json({error:'Запуск не знайдено.'},404);
@@ -93,7 +94,7 @@ export async function finishRun(db:Database,b:any) {
     const current=(await runById(tx,run))!;
     if(current.state!=='running')return json({run:current,replayed:true});
     if(!await first(tx,'SELECT 1 FROM leases WHERE run_id=$1 AND expires_at>now()',[run]))return conflict('Оренда минула.');
-    await tx.query('UPDATE sync_runs SET state=$1,finished_at=now(),error=$2,cursor=$3 WHERE run_id=$4',[b.state,error,cursor,run]);
+    await tx.query('UPDATE sync_runs SET state=$1,finished_at=now(),error=$2,cursor=$3,coverage=$4::jsonb WHERE run_id=$5',[b.state,error,cursor,coverage===null?null:JSON.stringify(coverage),run]);
     await tx.query(`UPDATE sources SET last_success_at=CASE WHEN $1='success' THEN now() ELSE last_success_at END,
       cursor=$2,bootstrap_complete=bootstrap_complete OR coalesce($1='success' AND $2=coalesce(config->>'bootstrap_cursor', CASE WHEN adapter='sedia' THEN '1' ELSE '0' END),false)
       WHERE id=$3`,[b.state,cursor,current.source_id]);
@@ -102,4 +103,21 @@ export async function finishRun(db:Database,b:any) {
     await tx.query("DELETE FROM sync_runs WHERE started_at<now()-interval '90 days' AND run_id NOT IN (SELECT run_id FROM ingest_batches) AND state<>'running'");
     return json({run:await runById(tx,run)});
   });
+}
+
+function validateCoverage(value:unknown,state:string) {
+  if(value===undefined||value===null)return null;
+  if(typeof value!=='object'||Array.isArray(value))throw new InputError('Некоректні показники охоплення.');
+  const x=value as Record<string,unknown>,scope=x.coverage_scope;
+  if(typeof scope!=='string'||!['catalog','first_page','feed_window','filtered','batch'].includes(scope)||typeof x.capped!=='boolean'||typeof x.complete!=='boolean')throw new InputError('Некоректні показники охоплення.');
+  const count=(key:string):number|null=>{
+    const n=x[key];
+    if(n===null)return null;
+    if(typeof n!=='number'||!Number.isSafeInteger(n)||n<0||n>1000000000)throw new InputError('Некоректний лічильник охоплення.');
+    return n;
+  };
+  const reported_total=count('reported_total'),scanned_unique=count('scanned_unique'),matched_postdoc=count('matched_postdoc'),details_verified=count('details_verified');
+  if(matched_postdoc!==null&&scanned_unique!==null&&matched_postdoc>scanned_unique)throw new InputError('Некоректна кількість postdoc.');
+  if(x.complete&&(state!=='success'||scope!=='catalog'||x.capped||reported_total===null||scanned_unique===null||scanned_unique<reported_total))throw new InputError('Повний обхід не підтверджено.');
+  return {coverage_scope:scope,reported_total,scanned_unique,matched_postdoc,details_verified,capped:x.capped,complete:x.complete};
 }

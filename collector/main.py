@@ -12,9 +12,11 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from .adapters import ROOT, HTTP, SourceError, collect_sedia, collect_euraxess
 from .additional import collect_nrfu, collect_humboldt, collect_ems, collect_sfu
+from .postdoc import collect_university, collect_jobbnorge
 
 ADAPTERS = {'sedia': collect_sedia, 'euraxess': collect_euraxess, 'nrfu': collect_nrfu,
-            'humboldt': collect_humboldt, 'ems': collect_ems, 'scienceforukraine': collect_sfu}
+            'humboldt': collect_humboldt, 'ems': collect_ems, 'scienceforukraine': collect_sfu,
+            'university-postdoc': collect_university, 'jobbnorge': collect_jobbnorge}
 
 
 def api_request(http, base, token, path, payload=None):
@@ -42,12 +44,19 @@ def main():
         if not original['enabled'] or args.source not in ('all',original['id']):continue
         config=original.copy();run_id=root_run+':'+config['id'];start=time.monotonic()
         result={'source_id':config['id'],'run_id':run_id,'state':'failed','records':0,'errors':[]}
+        scope='first_page' if config.get('front_page_only') else 'feed_window' if config['id']=='kth' else 'catalog' if config['adapter'] in ('university-postdoc','jobbnorge') else 'batch'
+        coverage=dict(coverage_scope=scope,reported_total=None,scanned_unique=None,matched_postdoc=None,
+                      details_verified=None,capped=False,complete=False)
         started=False;cursor=None;http=HTTP(config['delay_seconds'])
         try:
             known=[]
             if args.probe:
                 if config['adapter'] in ('sedia','euraxess') and not config.get('front_page_only'):
                     config.update(max_pages=1,detail_limit=2,page_size=2)
+                elif config['adapter']=='university-postdoc':
+                    config.update(max_pages=1,detail_limit=2)
+                elif config['adapter']=='jobbnorge':
+                    config.update(max_pages=1,page_size=100)
             else:
                 response=api_request(api,base,token,'/runs/start',{'run_id':run_id,'source_id':config['id']})
                 run=response['run'];cursor=run.get('cursor')
@@ -57,7 +66,11 @@ def main():
                 started=True
                 known=api_request(api,base,token,'/runs/records?source_id='+config['id'])['results']
             adapter=ADAPTERS[config['adapter']]
-            records,cursor,errors,scanned,capped=adapter(config,http,known,cursor)
+            if config['adapter'] in ('euraxess','university-postdoc','jobbnorge'):
+                records,cursor,errors,scanned,capped=adapter(config,http,known,cursor,coverage=coverage)
+            else:
+                records,cursor,errors,scanned,capped=adapter(config,http,known,cursor)
+                coverage['capped']=capped
             result.update(errors=sorted(set(errors)),scanned=scanned,capped=capped)
             if not args.probe:
                 for index in range(0,len(records),5):
@@ -81,8 +94,10 @@ def main():
             # Do not log raw exceptions: an HTTP exception may contain a secret callback URL.
             result['errors'].append(str(e) if isinstance(e,SourceError) else 'collector_error')
         finally:
+            if result['state']!='success':coverage['complete']=False
+            result['coverage']=coverage
             if started:
-                try:api_request(api,base,token,'/runs/finish',{'run_id':run_id,'state':result['state'],'error':result['errors'][0] if result['errors'] else ('coverage_capped' if result.get('capped') else None),'cursor':cursor})
+                try:api_request(api,base,token,'/runs/finish',{'run_id':run_id,'state':result['state'],'error':result['errors'][0] if result['errors'] else ('coverage_capped' if result.get('capped') else None),'cursor':cursor,'coverage':coverage})
                 except Exception:result['errors'].append('finish_failed');result['state']='failed'
             result.update(duration_seconds=round(time.monotonic()-start,2),requests=http.requests)
         report['sources'].append(result)

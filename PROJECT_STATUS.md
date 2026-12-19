@@ -4,6 +4,13 @@
 
 Production: [grants-monitor.vercel.app](https://grants-monitor.vercel.app/). Репозиторій: [Volodymyr75/grants-monitor](https://github.com/Volodymyr75/grants-monitor).
 
+## Розширення postdoc та Research Field — 19.12.2026
+
+- Реалізовано KTH, TUM, ETH Zürich, Jobbnorge та Aalto. У локальному реєстрі тепер 11 джерел; доступний окремий ручний вибір у Collect grants.
+- Research Field і Researcher Profile EURAXESS зберігаються зі source ID та оригінальними мітками. Довідник містить 363 поля; пошук і фільтр працюють через PostgreSQL. EURAXESS залишається в режимі першої сторінки, після HTTP 403 запити припиняються.
+- Малі live-проби: EURAXESS 7, KTH 2, TUM 2, ETH Zürich 2, Jobbnorge 2, Aalto 2. П'ять нових джерел навмисно обмежені probe; усі 17 реальних записів імпортовано у тимчасовий PGlite, перевірено відсутність дублікатів і пошук Mathematics / partial differential equations. Jobbnorge зберігає короткий опис з явною позначкою в UI.
+- Міграція 003 перевірена на попередній схемі та на реальній пробі. 9 TypeScript-тестів, 20 Python-тестів, typecheck та Vite build пройшли. До розгортання в Neon підтверджено 45 записів, 6 джерел і 7 запусків; production-міграція та перший збір нових джерел очікують підтвердження.
+
 ## Відновлення EURAXESS — 19.12.2026
 
 - Другий [ручний запуск EURAXESS](https://github.com/Volodymyr75/grants-monitor/actions/runs/50510286522) підтвердив HTTP 403 на `list_page_1` після успішного читання першої сторінки. Через змінену HTML-розмітку карток попередній парсер пропускав справжні postdoc.

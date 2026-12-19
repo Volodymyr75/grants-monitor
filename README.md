@@ -15,8 +15,8 @@
 - Збирає публічні записи про відкриті й майбутні конкурси та postdoc-позиції з налаштованих джерел.
 - Зберігає оригінальні назви, описи, умови участі, відомі бюджети й дедлайни з точністю джерела.
 - Підтримує пошук за словами, фразами, `AND`/`OR`/`NOT` та українськими відповідниками ключових термінів.
-- Фільтрує за типом, джерелом, статусом і датами; сортує за релевантністю, новизною та строками подання.
-- Веде історію змін, дату останньої перевірки й стан кожного запуску. Пакетний імпорт є ідемпотентним та захищеним токеном.
+- Фільтрує за типом, джерелом, статусом, датами й галузями EURAXESS; сортує за релевантністю, новизною та строками подання.
+- Веде історію змін, дату останньої перевірки, стан та показники охоплення кожного запуску. Пакетний імпорт є ідемпотентним та захищеним токеном.
 
 ## Джерела
 
@@ -28,8 +28,13 @@
 | [Humboldt Foundation](https://www.humboldt-foundation.de/en/apply/sponsorship-programmes/humboldt-research-fellowship) | Humboldt Research Fellowship, оголошені раунди. |
 | [European Mathematical Society](https://euromathsoc.org/committee-european-solidarity) | European Solidarity, індивідуальні travel grants для математиків. |
 | [ScienceForUkraine](https://scienceforukraine.eu/mtg/) | Micro Travel Grants, фінансування участі в конференціях. |
+| [KTH](https://www.kth.se/lediga-jobb/rss/) | Офіційний RSS і англомовні деталі вакансій за можливості. |
+| [TUM](https://jobs.tum.de/stellen) | Офіційний RSS, список і деталі postdoc. |
+| [ETH Zürich](https://jobs.ethz.ch/site/index) | Публічний список і детальні картки. |
+| [Jobbnorge](https://publicapi.jobbnorge.no/swagger/index.html) | Документований JSON API, короткі метадані вакансій із посиланнями. |
+| [Aalto](https://www.aalto.fi/en/open-positions) | Публічні сторінки та вакансії за Workday reference. |
 
-Збір обмежений порціями й правилами доступу джерел. Чотири додаткові джерела пройшли локальну реальну пробу 19.12.2026. Повнота охоплення залежить від публічних сторінок, PDF та наявності точних дат. Деталі — [docs/sources.md](docs/sources.md).
+Збір обмежений порціями й правилами доступу джерел. П’ять нових postdoc-джерел пройшли малі реальні проби 19.12.2026. Список Research Field (363 значення) отримано з публічної форми EURAXESS. Фільтрація відбувається локально у каталозі. Повнота охоплення залежить від публічних сторінок, PDF та наявності точних дат. Деталі — [docs/sources.md](docs/sources.md).
 
 ## Архітектура
 
@@ -59,7 +64,7 @@ api/                  Vercel Function (вхідна точка)
 server/               HTTP API, транзакційний імпорт, PostgreSQL
 shared/               Модель даних і пошуковий синтаксис
 collector/            Python-збирач та адаптери джерел
-config/               Реєстр джерел і тематичний словник
+config/               Реєстр джерел, тематичний словник і Research Field
 migrations/neon/      SQL-міграції PostgreSQL
 scripts/              Локальний API, міграція, smoke-перевірка
 tests/                API, search, build і adapter tests

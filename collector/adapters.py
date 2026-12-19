@@ -14,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TOPICS = json.loads((ROOT / 'config/topics.json').read_text())['keywords']
+EURAXESS_TAXONOMY = json.loads((ROOT / 'config/euraxess-fields.json').read_text())
 SEDIA = 'https://api.tech.ec.europa.eu/search-api/prod/rest/search'
 UA = 'GrantsMonitor/0.1 (public academic funding catalog; daily bounded collection)'
 
@@ -160,6 +161,22 @@ def euraxess_links(content):
     return links
 
 
+def is_postdoc(title):
+    # English (including the observed Posdoctoral spelling), German, Swedish
+    # and Norwegian titles. Do not equate EURAXESS R1/R2 with a position type.
+    return bool(re.search(r'\b(?:post[ -]?do[ck]\w*|posdoctoral\w*)', title, re.I))
+
+
+def taxonomy_values(nodes, key):
+    by_label = {item['label'].casefold(): item['id'] for item in EURAXESS_TAXONOMY[key]}
+    labels = set()
+    for node in nodes:
+        # EURAXESS uses nested divs for separate field/profile labels.
+        leaves = [n.text() for n in node.all() if n.tag in ('div', 'li') and not any(n.all('div')) and not any(n.all('li')) and n.text()]
+        labels.update(leaves or [node.text()])
+    return [{'id': by_label.get(label.casefold()), 'label': label} for label in sorted(labels) if label]
+
+
 def normalize_euraxess(content, url):
     document = Document(content)
     # Current cards place the actual vacancy title in the page-header content
@@ -171,6 +188,7 @@ def normalize_euraxess(content, url):
     if not title:
         raise SourceError('schema_changed')
     fields = {}
+    taxonomy_nodes = {'Research Field': [], 'Researcher Profile': []}
     date_node = None
     for dl in document.root.all('dl'):
         label=None
@@ -179,17 +197,21 @@ def normalize_euraxess(content, url):
                 label=n.text()
             elif n.tag=='dd' and label:
                 fields[label]=n.text()
+                if label in taxonomy_nodes:
+                    taxonomy_nodes[label].append(n)
                 if label=='Application Deadline':
                     date_node=next(n.all('time'),None)
-                label=None
     def section(name):
         heading=next((n for n in document.root.all('h2') if n.attrs.get('id')==name),None)
         return heading.parent.text().removeprefix(heading.text()).strip() if heading else ''
     description=section('offer-description')
     kind='grant' if '/funding/' in urllib.parse.urlsplit(url).path else 'postdoc'
-    if kind=='postdoc' and not re.search(r'post[ -]?doc', (title or '')+' '+fields.get('Positions',''),re.I):
+    if kind=='postdoc' and not is_postdoc(title+' '+fields.get('Positions','')):
         return None  # R2 alone is insufficient; hosting invitations are not funded postdocs.
     data=blank(title,description,kind,url)
+    for label, key in [('Research Field', 'research_fields'), ('Researcher Profile', 'researcher_profiles')]:
+        if taxonomy_nodes[label]:
+            data[key] = taxonomy_values(taxonomy_nodes[label], key)
     data['organizer']=fields.get('Organisation/Company')
     data['programme']=fields.get('Is the job funded through the EU Research Framework Programme?')
     data['eligibility']['text']=section('requirements') or None
@@ -205,16 +227,16 @@ def normalize_euraxess(content, url):
         data['deadlines']=[dict(stage='1',value=parsed,timezone=zone[1] if zone else None,precision='datetime' if parsed and 'T' in parsed else 'date' if parsed else 'unknown',original=original)]
         data['source_status']='open' if parsed and parsed[:10]>=dt.datetime.now(dt.timezone.utc).date().isoformat() else 'closed' if parsed else 'unknown'
     data['funding']['original']=section('benefits') or fields.get('Salary')
-    return dict(external_id=url.rsplit('/',1)[-1],data=data,raw=json.dumps({'title':title,'description':description,'fields':fields},ensure_ascii=False))
+    return dict(external_id=url.rsplit('/',1)[-1],data=data,raw=json.dumps({'title':title,'description':description,'fields':fields,**{key:data[key] for key in ('research_fields','researcher_profiles') if key in data}},ensure_ascii=False))
 
 
-def robots_allowed(text, url):
+def robots_allowed(text, url, *, documented_query=False):
     """RFC 9309 wildcard matching and longest-rule precedence for User-agent: *."""
     # The publisher explicitly says "Disallow any search with parameter" and then
     # allows pagination. Keep that more conservative intent even where /jobs wins
     # against /*? under longest-path matching.
     parsed=urllib.parse.urlsplit(url)
-    if parsed.query and not re.fullmatch(r'page=\d+',parsed.query):
+    if parsed.query and not documented_query and not re.fullmatch(r'page=\d+',parsed.query):
         return False
     rules=[]; active=False
     for line in text.splitlines():
@@ -326,7 +348,7 @@ def collect_sedia(config, http, known, cursor):
     return records,str(page if capped else next_page),errors,scanned,capped
 
 
-def collect_euraxess(config, http, known, cursor):
+def collect_euraxess(config, http, known, cursor, *, coverage=None):
     try:
         robots = http.request('https://euraxess.ec.europa.eu/robots.txt')
     except SourceError as exc:
@@ -335,12 +357,16 @@ def collect_euraxess(config, http, known, cursor):
     page = 0 if front_page_only else max(0, int(cursor or 0))
     records, errors, seen = [], [], set()
     scanned = 0
+    scanned_ids, matched_ids = set(), set()
+    reported_total = None
+    details_verified = 0
     next_page = page
     capped = False
 
     def fetch_details(links):
+        nonlocal details_verified
         for external, (url, title) in links.items():
-            if external in seen or not (title == 'known' or re.search(r'post[ -]?doc', title, re.I) or '/funding/' in url):
+            if external in seen or not (title == 'known' or is_postdoc(title) or '/funding/' in url):
                 continue
             if len(seen) >= config['detail_limit']:
                 return False
@@ -350,6 +376,7 @@ def collect_euraxess(config, http, known, cursor):
                 continue
             try:
                 record = normalize_euraxess(http.request(url), url)
+                details_verified += 1
                 if record:
                     records.append(record)
             except SourceError as exc:
@@ -363,7 +390,7 @@ def collect_euraxess(config, http, known, cursor):
         return True
 
     def fetch_page(number):
-        nonlocal scanned
+        nonlocal scanned, reported_total
         url = config['url'] + ('?page=' + str(number) if number else '')
         if not robots_allowed(robots, url):
             raise SourceError(f'robots_disallowed:list_page_{number}')
@@ -373,6 +400,11 @@ def collect_euraxess(config, http, known, cursor):
         except SourceError as exc:
             raise SourceError(f'{exc}:list_page_{number}') from None
         scanned += len(found)
+        scanned_ids.update(found)
+        matched_ids.update(external for external, (_, title) in found.items() if is_postdoc(title))
+        total = re.search(r'Search results\s*\(([\d,\s]+)\)', Document(content).root.text())
+        if total:
+            reported_total = int(re.sub(r'[^\d]', '', total[1]))
         return content, found
 
     try:
@@ -402,4 +434,8 @@ def collect_euraxess(config, http, known, cursor):
         if not scanned and not records:
             raise
         errors.append(str(exc))
+    if coverage is not None:
+        coverage.update(coverage_scope='first_page' if front_page_only else 'batch', reported_total=reported_total,
+                        scanned_unique=len(scanned_ids), matched_postdoc=len(matched_ids), details_verified=details_verified,
+                        capped=capped, complete=False)
     return records, str(next_page), errors, scanned, capped

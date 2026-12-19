@@ -1,0 +1,1480 @@
+{
+  "source": "https://euraxess.ec.europa.eu/jobs/search",
+  "verified_on": "2026-12-19",
+  "research_fields": [
+    {
+      "id": "79",
+      "label": "3 D modelling"
+    },
+    {
+      "id": "346",
+      "label": "Acoustics"
+    },
+    {
+      "id": "118",
+      "label": "Administrative sciences"
+    },
+    {
+      "id": "165",
+      "label": "Aerospace engineering"
+    },
+    {
+      "id": "95",
+      "label": "African studies"
+    },
+    {
+      "id": "119",
+      "label": "Agricultural economics"
+    },
+    {
+      "id": "166",
+      "label": "Agricultural engineering"
+    },
+    {
+      "id": "3",
+      "label": "Agricultural products"
+    },
+    {
+      "id": "2",
+      "label": "Agricultural sciences"
+    },
+    {
+      "id": "12",
+      "label": "Agricultural sciences other"
+    },
+    {
+      "id": "4",
+      "label": "Agronomics"
+    },
+    {
+      "id": "299",
+      "label": "Algebra"
+    },
+    {
+      "id": "300",
+      "label": "Algorithms"
+    },
+    {
+      "id": "920",
+      "label": "All"
+    },
+    {
+      "id": "288",
+      "label": "American literature"
+    },
+    {
+      "id": "96",
+      "label": "American studies"
+    },
+    {
+      "id": "48",
+      "label": "Analytical chemistry"
+    },
+    {
+      "id": "224",
+      "label": "Ancient history"
+    },
+    {
+      "id": "97",
+      "label": "Ancient studies"
+    },
+    {
+      "id": "13",
+      "label": "Anthropology"
+    },
+    {
+      "id": "20",
+      "label": "Anthropology other"
+    },
+    {
+      "id": "49",
+      "label": "Applied chemistry"
+    },
+    {
+      "id": "120",
+      "label": "Applied economics"
+    },
+    {
+      "id": "301",
+      "label": "Applied mathematics"
+    },
+    {
+      "id": "347",
+      "label": "Applied physics"
+    },
+    {
+      "id": "225",
+      "label": "Archaeology"
+    },
+    {
+      "id": "21",
+      "label": "Architecture"
+    },
+    {
+      "id": "25",
+      "label": "Architecture other"
+    },
+    {
+      "id": "226",
+      "label": "Art history"
+    },
+    {
+      "id": "26",
+      "label": "Arts"
+    },
+    {
+      "id": "27",
+      "label": "Arts management"
+    },
+    {
+      "id": "33",
+      "label": "Arts other"
+    },
+    {
+      "id": "100",
+      "label": "Asian studies"
+    },
+    {
+      "id": "34",
+      "label": "Astronomy"
+    },
+    {
+      "id": "37",
+      "label": "Astronomy other"
+    },
+    {
+      "id": "35",
+      "label": "Astrophysics"
+    },
+    {
+      "id": "66",
+      "label": "Audiovisual communication"
+    },
+    {
+      "id": "80",
+      "label": "Autonomic computing"
+    },
+    {
+      "id": "375",
+      "label": "Behavioural sciences"
+    },
+    {
+      "id": "381",
+      "label": "Biblical studies"
+    },
+    {
+      "id": "50",
+      "label": "Biochemistry"
+    },
+    {
+      "id": "39",
+      "label": "Biodiversity"
+    },
+    {
+      "id": "40",
+      "label": "Biological engineering"
+    },
+    {
+      "id": "38",
+      "label": "Biological sciences"
+    },
+    {
+      "id": "46",
+      "label": "Biological sciences other"
+    },
+    {
+      "id": "41",
+      "label": "Biology"
+    },
+    {
+      "id": "167",
+      "label": "Biomaterial engineering"
+    },
+    {
+      "id": "168",
+      "label": "Biomedical engineering"
+    },
+    {
+      "id": "348",
+      "label": "Biophysics"
+    },
+    {
+      "id": "402",
+      "label": "Biotechnology"
+    },
+    {
+      "id": "42",
+      "label": "Botany"
+    },
+    {
+      "id": "122",
+      "label": "Business economics"
+    },
+    {
+      "id": "6039",
+      "label": "Cancer research"
+    },
+    {
+      "id": "211",
+      "label": "Cartography"
+    },
+    {
+      "id": "302",
+      "label": "Chaos theory"
+    },
+    {
+      "id": "169",
+      "label": "Chemical engineering"
+    },
+    {
+      "id": "349",
+      "label": "Chemical physics"
+    },
+    {
+      "id": "403",
+      "label": "Chemical technology"
+    },
+    {
+      "id": "47",
+      "label": "Chemistry"
+    },
+    {
+      "id": "64",
+      "label": "Chemistry other"
+    },
+    {
+      "id": "382",
+      "label": "Church studies"
+    },
+    {
+      "id": "170",
+      "label": "Civil engineering"
+    },
+    {
+      "id": "350",
+      "label": "Classical mechanics"
+    },
+    {
+      "id": "922",
+      "label": "Clinical pharmacology"
+    },
+    {
+      "id": "376",
+      "label": "Cognitive science"
+    },
+    {
+      "id": "303",
+      "label": "Combinatorial analysis"
+    },
+    {
+      "id": "51",
+      "label": "Combinatorial chemistry"
+    },
+    {
+      "id": "171",
+      "label": "Communication engineering"
+    },
+    {
+      "id": "65",
+      "label": "Communication sciences"
+    },
+    {
+      "id": "77",
+      "label": "Communication sciences other"
+    },
+    {
+      "id": "261",
+      "label": "Comparative law"
+    },
+    {
+      "id": "291",
+      "label": "Comparative literature"
+    },
+    {
+      "id": "383",
+      "label": "Comparative religion"
+    },
+    {
+      "id": "52",
+      "label": "Computational chemistry"
+    },
+    {
+      "id": "304",
+      "label": "Computational mathematics"
+    },
+    {
+      "id": "351",
+      "label": "Computational physics"
+    },
+    {
+      "id": "81",
+      "label": "Computer architecture"
+    },
+    {
+      "id": "172",
+      "label": "Computer engineering"
+    },
+    {
+      "id": "82",
+      "label": "Computer hardware"
+    },
+    {
+      "id": "78",
+      "label": "Computer science"
+    },
+    {
+      "id": "91",
+      "label": "Computer science other"
+    },
+    {
+      "id": "83",
+      "label": "Computer systems"
+    },
+    {
+      "id": "405",
+      "label": "Computer technology"
+    },
+    {
+      "id": "352",
+      "label": "Condensed matter properties"
+    },
+    {
+      "id": "406",
+      "label": "Construction technology"
+    },
+    {
+      "id": "126",
+      "label": "Consumer economics"
+    },
+    {
+      "id": "228",
+      "label": "Contemporary history"
+    },
+    {
+      "id": "173",
+      "label": "Control engineering"
+    },
+    {
+      "id": "36",
+      "label": "Cosmology"
+    },
+    {
+      "id": "262",
+      "label": "Criminal law"
+    },
+    {
+      "id": "92",
+      "label": "Criminology"
+    },
+    {
+      "id": "93",
+      "label": "Criminology other"
+    },
+    {
+      "id": "15",
+      "label": "Cultural anthropology"
+    },
+    {
+      "id": "94",
+      "label": "Cultural studies"
+    },
+    {
+      "id": "114",
+      "label": "Cultural studies other"
+    },
+    {
+      "id": "84",
+      "label": "Cybernetics"
+    },
+    {
+      "id": "85",
+      "label": "Database management"
+    },
+    {
+      "id": "115",
+      "label": "Demography"
+    },
+    {
+      "id": "116",
+      "label": "Demography other"
+    },
+    {
+      "id": "22",
+      "label": "Design"
+    },
+    {
+      "id": "174",
+      "label": "Design engineering"
+    },
+    {
+      "id": "86",
+      "label": "Digital systems"
+    },
+    {
+      "id": "305",
+      "label": "Discrete mathematics"
+    },
+    {
+      "id": "196",
+      "label": "Earth science"
+    },
+    {
+      "id": "197",
+      "label": "Ecology"
+    },
+    {
+      "id": "128",
+      "label": "Econometrics"
+    },
+    {
+      "id": "212",
+      "label": "Economic geography"
+    },
+    {
+      "id": "229",
+      "label": "Economic history"
+    },
+    {
+      "id": "129",
+      "label": "Economic policy"
+    },
+    {
+      "id": "117",
+      "label": "Economics"
+    },
+    {
+      "id": "132",
+      "label": "Economics of development"
+    },
+    {
+      "id": "157",
+      "label": "Economics other"
+    },
+    {
+      "id": "130",
+      "label": "Economic systems"
+    },
+    {
+      "id": "131",
+      "label": "Economic theory"
+    },
+    {
+      "id": "159",
+      "label": "Education"
+    },
+    {
+      "id": "158",
+      "label": "Educational sciences"
+    },
+    {
+      "id": "163",
+      "label": "Educational sciences other"
+    },
+    {
+      "id": "389",
+      "label": "Educational sociology"
+    },
+    {
+      "id": "175",
+      "label": "Electrical engineering"
+    },
+    {
+      "id": "408",
+      "label": "Electrical technology"
+    },
+    {
+      "id": "353",
+      "label": "Electromagnetism"
+    },
+    {
+      "id": "176",
+      "label": "Electronic engineering"
+    },
+    {
+      "id": "354",
+      "label": "Electronics"
+    },
+    {
+      "id": "409",
+      "label": "Energy technology"
+    },
+    {
+      "id": "164",
+      "label": "Engineering"
+    },
+    {
+      "id": "194",
+      "label": "Engineering other"
+    },
+    {
+      "id": "133",
+      "label": "Environmental economics"
+    },
+    {
+      "id": "263",
+      "label": "Environmental law"
+    },
+    {
+      "id": "195",
+      "label": "Environmental science"
+    },
+    {
+      "id": "201",
+      "label": "Environmental science other"
+    },
+    {
+      "id": "410",
+      "label": "Environmental technology"
+    },
+    {
+      "id": "6038",
+      "label": "Epidemiology"
+    },
+    {
+      "id": "334",
+      "label": "Epistemology"
+    },
+    {
+      "id": "335",
+      "label": "Ethics"
+    },
+    {
+      "id": "202",
+      "label": "Ethics in health sciences"
+    },
+    {
+      "id": "203",
+      "label": "Ethics in health sciences other"
+    },
+    {
+      "id": "204",
+      "label": "Ethics in natural sciences"
+    },
+    {
+      "id": "205",
+      "label": "Ethics in natural sciences other"
+    },
+    {
+      "id": "206",
+      "label": "Ethics in physical sciences"
+    },
+    {
+      "id": "207",
+      "label": "Ethics in physical sciences other"
+    },
+    {
+      "id": "208",
+      "label": "Ethics in social sciences"
+    },
+    {
+      "id": "209",
+      "label": "Ethics in social sciences other"
+    },
+    {
+      "id": "16",
+      "label": "Ethnology"
+    },
+    {
+      "id": "264",
+      "label": "European law"
+    },
+    {
+      "id": "292",
+      "label": "European literature"
+    },
+    {
+      "id": "104",
+      "label": "European studies"
+    },
+    {
+      "id": "134",
+      "label": "Financial science"
+    },
+    {
+      "id": "29",
+      "label": "Fine arts"
+    },
+    {
+      "id": "266",
+      "label": "Fiscal law"
+    },
+    {
+      "id": "136",
+      "label": "Food economics"
+    },
+    {
+      "id": "6",
+      "label": "Forest sciences"
+    },
+    {
+      "id": "210",
+      "label": "Geography"
+    },
+    {
+      "id": "218",
+      "label": "Geography other"
+    },
+    {
+      "id": "177",
+      "label": "Geological engineering"
+    },
+    {
+      "id": "220",
+      "label": "Geology"
+    },
+    {
+      "id": "306",
+      "label": "Geometry"
+    },
+    {
+      "id": "219",
+      "label": "Geosciences"
+    },
+    {
+      "id": "222",
+      "label": "Geosciences other"
+    },
+    {
+      "id": "198",
+      "label": "Global change"
+    },
+    {
+      "id": "368",
+      "label": "Governance"
+    },
+    {
+      "id": "293",
+      "label": "Greek literature"
+    },
+    {
+      "id": "137",
+      "label": "Health economics"
+    },
+    {
+      "id": "267",
+      "label": "Health law"
+    },
+    {
+      "id": "6037",
+      "label": "Health sciences"
+    },
+    {
+      "id": "53",
+      "label": "Heterogeneous catalysis"
+    },
+    {
+      "id": "214",
+      "label": "Historical geography"
+    },
+    {
+      "id": "223",
+      "label": "History"
+    },
+    {
+      "id": "232",
+      "label": "History of agriculture"
+    },
+    {
+      "id": "233",
+      "label": "History of design"
+    },
+    {
+      "id": "234",
+      "label": "History of law"
+    },
+    {
+      "id": "236",
+      "label": "History of philosophy"
+    },
+    {
+      "id": "237",
+      "label": "History of religions"
+    },
+    {
+      "id": "238",
+      "label": "History of science"
+    },
+    {
+      "id": "239",
+      "label": "History of social sciences"
+    },
+    {
+      "id": "250",
+      "label": "History other"
+    },
+    {
+      "id": "54",
+      "label": "Homogeneous catalysis"
+    },
+    {
+      "id": "215",
+      "label": "Human geography"
+    },
+    {
+      "id": "221",
+      "label": "Hydrology"
+    },
+    {
+      "id": "139",
+      "label": "Industrial economics"
+    },
+    {
+      "id": "178",
+      "label": "Industrial engineering"
+    },
+    {
+      "id": "414",
+      "label": "Industrial technology"
+    },
+    {
+      "id": "268",
+      "label": "Informatic law"
+    },
+    {
+      "id": "87",
+      "label": "Informatics"
+    },
+    {
+      "id": "255",
+      "label": "Information management"
+    },
+    {
+      "id": "251",
+      "label": "Information science"
+    },
+    {
+      "id": "257",
+      "label": "Information science other"
+    },
+    {
+      "id": "415",
+      "label": "Information technology"
+    },
+    {
+      "id": "55",
+      "label": "Inorganic chemistry"
+    },
+    {
+      "id": "56",
+      "label": "Instrumental analysis"
+    },
+    {
+      "id": "57",
+      "label": "Instrumental techniques"
+    },
+    {
+      "id": "416",
+      "label": "Instrumentation technology"
+    },
+    {
+      "id": "140",
+      "label": "International economics"
+    },
+    {
+      "id": "269",
+      "label": "International law"
+    },
+    {
+      "id": "418",
+      "label": "Internet technology"
+    },
+    {
+      "id": "70",
+      "label": "Journalism"
+    },
+    {
+      "id": "270",
+      "label": "Judicial law"
+    },
+    {
+      "id": "258",
+      "label": "Juridical sciences"
+    },
+    {
+      "id": "280",
+      "label": "Juridical sciences other"
+    },
+    {
+      "id": "179",
+      "label": "Knowledge engineering"
+    },
+    {
+      "id": "43",
+      "label": "Laboratory animal science"
+    },
+    {
+      "id": "420",
+      "label": "Laboratory technology"
+    },
+    {
+      "id": "142",
+      "label": "Labour economics"
+    },
+    {
+      "id": "272",
+      "label": "Labour law"
+    },
+    {
+      "id": "23",
+      "label": "Landscape architecture"
+    },
+    {
+      "id": "282",
+      "label": "Languages"
+    },
+    {
+      "id": "281",
+      "label": "Language sciences"
+    },
+    {
+      "id": "285",
+      "label": "Language sciences other"
+    },
+    {
+      "id": "160",
+      "label": "Learning studies"
+    },
+    {
+      "id": "283",
+      "label": "Linguistics"
+    },
+    {
+      "id": "295",
+      "label": "Literary criticism"
+    },
+    {
+      "id": "286",
+      "label": "Literature"
+    },
+    {
+      "id": "297",
+      "label": "Literature other"
+    },
+    {
+      "id": "240",
+      "label": "Local history"
+    },
+    {
+      "id": "336",
+      "label": "Logic"
+    },
+    {
+      "id": "146",
+      "label": "Macroeconomics"
+    },
+    {
+      "id": "3485",
+      "label": "Management sciences"
+    },
+    {
+      "id": "3486",
+      "label": "Management sciences other"
+    },
+    {
+      "id": "147",
+      "label": "Management studies"
+    },
+    {
+      "id": "421",
+      "label": "Marine technology"
+    },
+    {
+      "id": "180",
+      "label": "Maritime engineering"
+    },
+    {
+      "id": "148",
+      "label": "Marketing"
+    },
+    {
+      "id": "181",
+      "label": "Materials engineering"
+    },
+    {
+      "id": "422",
+      "label": "Materials technology"
+    },
+    {
+      "id": "307",
+      "label": "Mathematical analysis"
+    },
+    {
+      "id": "308",
+      "label": "Mathematical logic"
+    },
+    {
+      "id": "355",
+      "label": "Mathematical physics"
+    },
+    {
+      "id": "298",
+      "label": "Mathematics"
+    },
+    {
+      "id": "312",
+      "label": "Mathematics other"
+    },
+    {
+      "id": "182",
+      "label": "Mechanical engineering"
+    },
+    {
+      "id": "273",
+      "label": "Media law"
+    },
+    {
+      "id": "71",
+      "label": "Media studies"
+    },
+    {
+      "id": "17",
+      "label": "Medical anthropology"
+    },
+    {
+      "id": "274",
+      "label": "Medical law"
+    },
+    {
+      "id": "313",
+      "label": "Medical sciences"
+    },
+    {
+      "id": "316",
+      "label": "Medical sciences other"
+    },
+    {
+      "id": "424",
+      "label": "Medical technology"
+    },
+    {
+      "id": "314",
+      "label": "Medicine"
+    },
+    {
+      "id": "241",
+      "label": "Medieval history"
+    },
+    {
+      "id": "337",
+      "label": "Metaphysics"
+    },
+    {
+      "id": "356",
+      "label": "Metrology"
+    },
+    {
+      "id": "149",
+      "label": "Microeconomics"
+    },
+    {
+      "id": "183",
+      "label": "Microengineering"
+    },
+    {
+      "id": "426",
+      "label": "Military technology"
+    },
+    {
+      "id": "88",
+      "label": "Modelling tools"
+    },
+    {
+      "id": "242",
+      "label": "Modern history"
+    },
+    {
+      "id": "58",
+      "label": "Molecular chemistry"
+    },
+    {
+      "id": "243",
+      "label": "Music history"
+    },
+    {
+      "id": "428",
+      "label": "Nanotechnology"
+    },
+    {
+      "id": "199",
+      "label": "Natural resources management"
+    },
+    {
+      "id": "318",
+      "label": "Neurobiology"
+    },
+    {
+      "id": "319",
+      "label": "Neurochemistry"
+    },
+    {
+      "id": "320",
+      "label": "Neuroinformatics"
+    },
+    {
+      "id": "321",
+      "label": "Neurology"
+    },
+    {
+      "id": "322",
+      "label": "Neurophysiology"
+    },
+    {
+      "id": "323",
+      "label": "Neuropsychology"
+    },
+    {
+      "id": "317",
+      "label": "Neurosciences"
+    },
+    {
+      "id": "324",
+      "label": "Neurosciences other"
+    },
+    {
+      "id": "357",
+      "label": "Neutron physics"
+    },
+    {
+      "id": "184",
+      "label": "Nuclear engineering"
+    },
+    {
+      "id": "309",
+      "label": "Number theory"
+    },
+    {
+      "id": "244",
+      "label": "Numismatics"
+    },
+    {
+      "id": "44",
+      "label": "Nutritional sciences"
+    },
+    {
+      "id": "358",
+      "label": "Optics"
+    },
+    {
+      "id": "59",
+      "label": "Organic chemistry"
+    },
+    {
+      "id": "921",
+      "label": "Other"
+    },
+    {
+      "id": "245",
+      "label": "Paleography"
+    },
+    {
+      "id": "31",
+      "label": "Performing arts"
+    },
+    {
+      "id": "431",
+      "label": "Pharmaceutical technology"
+    },
+    {
+      "id": "325",
+      "label": "Pharmacological sciences"
+    },
+    {
+      "id": "331",
+      "label": "Pharmacological sciences other"
+    },
+    {
+      "id": "328",
+      "label": "Pharmacy"
+    },
+    {
+      "id": "284",
+      "label": "Philology"
+    },
+    {
+      "id": "339",
+      "label": "Philosophical anthropology"
+    },
+    {
+      "id": "332",
+      "label": "Philosophy"
+    },
+    {
+      "id": "340",
+      "label": "Philosophy of law"
+    },
+    {
+      "id": "341",
+      "label": "Philosophy of science"
+    },
+    {
+      "id": "344",
+      "label": "Philosophy other"
+    },
+    {
+      "id": "60",
+      "label": "Physical chemistry"
+    },
+    {
+      "id": "345",
+      "label": "Physics"
+    },
+    {
+      "id": "366",
+      "label": "Physics other"
+    },
+    {
+      "id": "7",
+      "label": "Phytotechny"
+    },
+    {
+      "id": "369",
+      "label": "Policy studies"
+    },
+    {
+      "id": "150",
+      "label": "Political economy"
+    },
+    {
+      "id": "367",
+      "label": "Political sciences"
+    },
+    {
+      "id": "373",
+      "label": "Political sciences other"
+    },
+    {
+      "id": "185",
+      "label": "Precision engineering"
+    },
+    {
+      "id": "275",
+      "label": "Private law"
+    },
+    {
+      "id": "310",
+      "label": "Probability theory"
+    },
+    {
+      "id": "186",
+      "label": "Process engineering"
+    },
+    {
+      "id": "151",
+      "label": "Production economics"
+    },
+    {
+      "id": "432",
+      "label": "Production technology"
+    },
+    {
+      "id": "89",
+      "label": "Programming"
+    },
+    {
+      "id": "187",
+      "label": "Project engineering"
+    },
+    {
+      "id": "374",
+      "label": "Psychological sciences"
+    },
+    {
+      "id": "379",
+      "label": "Psychological sciences other"
+    },
+    {
+      "id": "378",
+      "label": "Psychology"
+    },
+    {
+      "id": "370",
+      "label": "Public awareness of science"
+    },
+    {
+      "id": "276",
+      "label": "Public law"
+    },
+    {
+      "id": "371",
+      "label": "Public policy"
+    },
+    {
+      "id": "73",
+      "label": "Public relations"
+    },
+    {
+      "id": "74",
+      "label": "Publishing"
+    },
+    {
+      "id": "359",
+      "label": "Quantum mechanics"
+    },
+    {
+      "id": "433",
+      "label": "Quantum technology"
+    },
+    {
+      "id": "61",
+      "label": "Reaction mechanisms and dynamics"
+    },
+    {
+      "id": "216",
+      "label": "Regional geography"
+    },
+    {
+      "id": "360",
+      "label": "Relativity"
+    },
+    {
+      "id": "380",
+      "label": "Religious sciences"
+    },
+    {
+      "id": "387",
+      "label": "Religious sciences other"
+    },
+    {
+      "id": "434",
+      "label": "Remote sensing"
+    },
+    {
+      "id": "161",
+      "label": "Research methodology"
+    },
+    {
+      "id": "391",
+      "label": "Rural sociology"
+    },
+    {
+      "id": "435",
+      "label": "Safety technology"
+    },
+    {
+      "id": "372",
+      "label": "Science and society"
+    },
+    {
+      "id": "75",
+      "label": "Science communication"
+    },
+    {
+      "id": "188",
+      "label": "Simulation engineering"
+    },
+    {
+      "id": "19",
+      "label": "Social anthropology"
+    },
+    {
+      "id": "392",
+      "label": "Social changes"
+    },
+    {
+      "id": "152",
+      "label": "Social economics"
+    },
+    {
+      "id": "217",
+      "label": "Social geography"
+    },
+    {
+      "id": "249",
+      "label": "Social history"
+    },
+    {
+      "id": "278",
+      "label": "Social law"
+    },
+    {
+      "id": "393",
+      "label": "Social shaping of technology"
+    },
+    {
+      "id": "394",
+      "label": "Societal behaviour"
+    },
+    {
+      "id": "395",
+      "label": "Socio-economic research"
+    },
+    {
+      "id": "388",
+      "label": "Sociology"
+    },
+    {
+      "id": "396",
+      "label": "Sociology of enterprise"
+    },
+    {
+      "id": "397",
+      "label": "Sociology of labour"
+    },
+    {
+      "id": "398",
+      "label": "Sociology of religion"
+    },
+    {
+      "id": "400",
+      "label": "Sociology other"
+    },
+    {
+      "id": "8",
+      "label": "Soil science"
+    },
+    {
+      "id": "62",
+      "label": "Solar chemistry"
+    },
+    {
+      "id": "361",
+      "label": "Solid state physics"
+    },
+    {
+      "id": "189",
+      "label": "Sound engineering"
+    },
+    {
+      "id": "437",
+      "label": "Space technology"
+    },
+    {
+      "id": "438",
+      "label": "Standardisation of technologies"
+    },
+    {
+      "id": "362",
+      "label": "Statics"
+    },
+    {
+      "id": "363",
+      "label": "Statistical physics"
+    },
+    {
+      "id": "311",
+      "label": "Statistics"
+    },
+    {
+      "id": "63",
+      "label": "Structural chemistry"
+    },
+    {
+      "id": "364",
+      "label": "Surface physics"
+    },
+    {
+      "id": "190",
+      "label": "Surveying"
+    },
+    {
+      "id": "90",
+      "label": "Systems design"
+    },
+    {
+      "id": "191",
+      "label": "Systems engineering"
+    },
+    {
+      "id": "162",
+      "label": "Teaching methods"
+    },
+    {
+      "id": "401",
+      "label": "Technology"
+    },
+    {
+      "id": "443",
+      "label": "Technology other"
+    },
+    {
+      "id": "439",
+      "label": "Telecommunications technology"
+    },
+    {
+      "id": "386",
+      "label": "Theology"
+    },
+    {
+      "id": "192",
+      "label": "Thermal engineering"
+    },
+    {
+      "id": "365",
+      "label": "Thermodynamics"
+    },
+    {
+      "id": "113",
+      "label": "Third world studies"
+    },
+    {
+      "id": "153",
+      "label": "Tourism studies"
+    },
+    {
+      "id": "329",
+      "label": "Toxicology"
+    },
+    {
+      "id": "154",
+      "label": "Transport economics"
+    },
+    {
+      "id": "440",
+      "label": "Transport technology"
+    },
+    {
+      "id": "399",
+      "label": "Urban sociology"
+    },
+    {
+      "id": "155",
+      "label": "Valuation"
+    },
+    {
+      "id": "315",
+      "label": "Veterinary medicine"
+    },
+    {
+      "id": "32",
+      "label": "Visual arts"
+    },
+    {
+      "id": "193",
+      "label": "Water resources engineering"
+    },
+    {
+      "id": "200",
+      "label": "Water science"
+    },
+    {
+      "id": "45",
+      "label": "Zoology"
+    },
+    {
+      "id": "11",
+      "label": "Zootechnics"
+    }
+  ],
+  "researcher_profiles": [
+    {
+      "id": "447",
+      "label": "First Stage Researcher (R1)"
+    },
+    {
+      "id": "448",
+      "label": "Recognised Researcher (R2)"
+    },
+    {
+      "id": "449",
+      "label": "Established Researcher (R3)"
+    },
+    {
+      "id": "450",
+      "label": "Leading Researcher (R4)"
+    },
+    {
+      "id": "6054",
+      "label": "Other Profession"
+    }
+  ]
+}

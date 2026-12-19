@@ -7,10 +7,10 @@ import {compileSearch} from '../shared/search.ts';
 import {computedStatus,type Opportunity} from '../shared/model.ts';
 import type {Database} from '../server/db.ts';
 const token='test-only-token-with-more-than-32-characters';
-async function setup(t:TestContext){
+async function setup(t:TestContext,limit=Infinity){
  const sql=new PGlite();await sql.waitReady;t.after(()=>sql.close());
  const migrations=new URL('../migrations/neon/',import.meta.url);
- for(const name of readdirSync(migrations).filter(name=>name.endsWith('.sql')).sort())await sql.exec(readFileSync(new URL(name,migrations),'utf8'));
+ for(const name of readdirSync(migrations).filter(name=>name.endsWith('.sql')).sort().slice(0,limit))await sql.exec(readFileSync(new URL(name,migrations),'utf8'));
  const db:Database={query:(query,params)=>sql.query(query,params),transaction:(work)=>sql.transaction(tx=>work(tx))};
  const env={DB:db,INGEST_TOKEN:token};
  return {sql,db,async call(path:string,payload?:unknown,auth=true){const response=await handle(new Request('https://catalog.test/api'+path,{method:payload?'POST':'GET',headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+token}:{})},body:payload?JSON.stringify(payload):undefined}),env);return {status:response.status,data:await response.json() as any};}};
@@ -88,7 +88,7 @@ test('new sources can import, filter, record history and complete bootstrap inde
  const {call}=await setup(t);
  const sourceIds=['nrfu','humboldt','ems','scienceforukraine'];
  const status=await call('/status');
- assert.equal(status.data.sources.length,6);
+ assert.equal(status.data.sources.length,11);
  for(const source of sourceIds){
    const run='run-'+source;
    const started=await call('/runs/start',{run_id:run,source_id:source});
@@ -110,4 +110,38 @@ test('new sources can import, filter, record history and complete bootstrap inde
  }
  assert.equal((await call('/opportunities')).data.total,4);
  assert.equal((await call('/opportunities?source=other')).status,400);
+});
+
+test('postdoc migration preserves older records and supports field search, history and coverage',async(t)=>{
+ const {sql,call}=await setup(t,2);
+ await start(call);assert.equal((await call('/ingest',payload())).status,200);
+ const old=await sql.query('SELECT id,data,updated_at FROM opportunities');
+ await sql.exec(readFileSync(new URL('../migrations/neon/003_postdoc_sources.sql',import.meta.url),'utf8'));
+ assert.deepEqual((await sql.query('SELECT id,data,updated_at FROM opportunities')).rows,old.rows);
+ assert.equal((await call('/status')).data.sources.length,11);
+ await start(call,'eur','euraxess');
+ const data=sample();data.kind='postdoc';data.title='Research fellowship';data.description='New position';data.topics=[];
+ data.research_fields=[{id:'298',label:'Mathematics'},{id:'301',label:'Applied mathematics'},{id:null,label:'Original label'}];
+ data.researcher_profiles=[{id:'447',label:'First Stage Researcher (R1)'}];
+ const packet={source_id:'euraxess',run_id:'eur',batch_id:'e1',records:[{external_id:'42',data,raw:'synthetic test source'}]};
+ assert.equal((await call('/ingest',packet)).status,200);assert.equal((await call('/ingest',packet)).data.replayed,true);
+ assert.equal((await call('/opportunities?research_field=298')).data.total,1);
+ assert.equal((await call('/opportunities?research_field=301&q=Mathematics')).data.total,1);
+ assert.equal((await call('/opportunities?research_field=164')).data.total,0);
+ assert.equal((await call('/opportunities?research_field=bad')).status,400);
+ const entry=(await call('/opportunities?source=euraxess')).data.items[0];
+ assert.equal((await call('/opportunities/'+entry.id)).data.opportunity.research_fields.length,3);
+ data.research_fields=[{id:'301',label:'Applied mathematics'}];
+ assert.equal((await call('/ingest',{...packet,batch_id:'e2'})).status,200);
+ assert.equal((await call('/opportunities?research_field=298')).data.total,0);
+ assert.ok((await call('/opportunities/'+entry.id)).data.changes.some((change:any)=>change.field==='research_fields'));
+ const finish={run_id:'eur',state:'partial',error:'http_403:list_page_1',cursor:'0',coverage:{coverage_scope:'first_page',reported_total:6743,scanned_unique:10,matched_postdoc:5,details_verified:3,capped:false,complete:false}};
+ assert.equal((await call('/runs/finish',{...finish,coverage:{...finish.coverage,complete:true}})).status,400);
+ assert.equal((await call('/runs/finish',finish)).status,200);
+ assert.deepEqual((await call('/runs/eur')).data.run.coverage,finish.coverage);
+ assert.equal((await call('/runs/finish',finish)).data.replayed,true);
+ await start(call,'norway','jobbnorge');
+ const metadata={...sample(),kind:'postdoc',description_scope:'summary'};
+ assert.equal((await call('/ingest',{source_id:'jobbnorge',run_id:'norway',batch_id:'j1',records:[{external_id:'42',data:metadata,raw:'synthetic metadata'}]})).status,200);
+ assert.equal((await call('/opportunities?source=jobbnorge')).data.items[0].description_scope,'summary');
 });

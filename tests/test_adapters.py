@@ -92,5 +92,16 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(scanned,10)
         self.assertFalse(capped)
 
+    def test_euraxess_preserves_multiple_original_research_fields(self):
+        content='''<div class="euraxess-page-header"><div class="ecl-content-block__title">Posdoctoral Researcher</div></div>
+        <section><h2 id="offer-description">Offer Description</h2>Research fellowship.</section>
+        <dl><dt>Research Field</dt><dd><div><div>Mathematics</div><div>Applied mathematics</div></div></dd>
+        <dd>New source label</dd><dt>Researcher Profile</dt><dd>First Stage Researcher (R1)</dd></dl>
+        <dl><dt>Research Field</dt><dd>Mathematics</dd></dl>'''
+        data=normalize_euraxess(content,'https://euraxess.ec.europa.eu/jobs/123')['data']
+        self.assertEqual(data['research_fields'],[{'id':'301','label':'Applied mathematics'},{'id':'298','label':'Mathematics'},{'id':None,'label':'New source label'}])
+        self.assertEqual(data['researcher_profiles'],[{'id':'447','label':'First Stage Researcher (R1)'}])
+        self.assertFalse(robots_allowed((FIXTURES/'euraxess-robots.txt').read_text(),'https://euraxess.ec.europa.eu/jobs/search?f%5B0%5D=job_research_field%3A298'))
+
 
 if __name__=='__main__':unittest.main()

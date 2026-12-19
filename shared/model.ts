@@ -1,12 +1,14 @@
 export const statuses = ['announced','forthcoming','open','closed','cancelled','unknown'] as const;
 export const kinds = ['grant','postdoc','conference'] as const;
 export type Deadline = { stage: string; value: string|null; timezone: string|null; precision: 'date'|'datetime'|'unknown'; original: string|null };
+export type TaxonomyValue = { id: string|null; label: string };
 export type Opportunity = {
  title: string; description: string; summary: string|null; kind: typeof kinds[number]; organizer: string|null;
  programme: string|null; topics: string[]; source_status: typeof statuses[number]; published_at: string|null; opens_at: string|null;
  primary_url: string; funding: {amount_min:number|null; amount_max:number|null; total_budget:number|null; currency:string|null; original:string|null};
  eligibility: {text:string|null; applicant_type:string|null; geography:string|null; evidence_url:string|null}; deadlines: Deadline[];
  document_sha256?: string;
+ research_fields?: TaxonomyValue[]; researcher_profiles?: TaxonomyValue[]; description_scope?: 'summary';
 };
 export class InputError extends Error {}
 export function required(value: unknown, max=200): string {
@@ -21,6 +23,16 @@ export function safeUrl(v: unknown): string {
  const s=required(v,2000); let u: URL; try {u=new URL(s);}catch{throw new InputError('Некоректне посилання.');}
  if(!['https:','http:'].includes(u.protocol)||u.username||u.password) throw new InputError('Дозволено лише HTTP(S) посилання.'); return s;
 }
+function taxonomy(v: unknown): TaxonomyValue[] {
+ if(!Array.isArray(v)||v.length>80)throw new InputError('Некоректна галузева класифікація.');
+ const values=v.map(item=>{
+  if(!item||typeof item!=='object')throw new InputError('Некоректна галузева класифікація.');
+  const id=item.id===null?null:required(item.id,20);
+  if(id!==null&&!/^\d+$/.test(id))throw new InputError('Некоректний ідентифікатор галузі.');
+  return {id,label:required(item.label,300)};
+ });
+ return [...new Map(values.map(item=>[JSON.stringify(item),item])).values()].sort((a,b)=>a.label.localeCompare(b.label)||String(a.id).localeCompare(String(b.id)));
+}
 export function validateOpportunity(v: unknown): Opportunity {
  if(!v||typeof v!=='object') throw new InputError('Потрібен об’єкт запису.');
  const x=v as Opportunity;
@@ -34,9 +46,13 @@ export function validateOpportunity(v: unknown): Opportunity {
  });
  if(!x.funding||!x.eligibility) throw new InputError('Потрібні funding та eligibility, невідомі поля — null.');
  if(x.document_sha256!==undefined&&(typeof x.document_sha256!=='string'||!/^[a-f0-9]{64}$/.test(x.document_sha256)))throw new InputError('Некоректний відбиток документа.');
+ if(x.description_scope!==undefined&&x.description_scope!=='summary')throw new InputError('Некоректна повнота опису.');
  const number=(v:unknown)=>{if(v===null)return null;if(typeof v!=='number'||!Number.isFinite(v)||v<0)throw new InputError('Некоректна сума.');return v;};
  return {title:required(x.title,1000),description:required(x.description,50000),summary:nullable(x.summary,3000),kind:x.kind,
  ...(x.document_sha256!==undefined?{document_sha256:x.document_sha256}:{}),
+ ...(x.research_fields!==undefined?{research_fields:taxonomy(x.research_fields)}:{}),
+ ...(x.researcher_profiles!==undefined?{researcher_profiles:taxonomy(x.researcher_profiles)}:{}),
+ ...(x.description_scope!==undefined?{description_scope:x.description_scope}:{}),
  organizer:nullable(x.organizer,1000),programme:nullable(x.programme,1000),topics:x.topics.map(t=>required(t,200)).sort(),source_status:x.source_status,
  published_at:date(x.published_at),opens_at:date(x.opens_at),primary_url:safeUrl(x.primary_url),deadlines,
  funding:{amount_min:number(x.funding.amount_min),amount_max:number(x.funding.amount_max),total_budget:number(x.funding.total_budget),currency:nullable(x.funding.currency,10),original:nullable(x.funding.original)},

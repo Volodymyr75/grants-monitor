@@ -41,6 +41,11 @@ async function list(db:Queryable,p:URLSearchParams) {
     if(!await first(db,'SELECT 1 FROM sources WHERE id=$1',[id(source)]))throw new InputError('Некоректний фільтр source');
     clauses.push(`o.source_id=${bind(source)}`);
   }
+  const researchField=p.get('research_field');
+  if(researchField){
+    if(!/^\d{1,20}$/.test(researchField))throw new InputError('Некоректна галузь досліджень.');
+    clauses.push(`(o.data->'research_fields') @> ${bind(JSON.stringify([{id:researchField}]))}::jsonb`);
+  }
   for(const key of ['added_after','deadline_before','deadline_after']){
     const value=p.get(key);
     if(value&&(!/^\d{4}-\d{2}-\d{2}$/.test(value)||!Number.isFinite(Date.parse(value))||new Date(value).toISOString().slice(0,10)!==value))throw new InputError('Формат дати: YYYY-MM-DD.');
@@ -63,6 +68,7 @@ async function list(db:Queryable,p:URLSearchParams) {
   const rows=await db.query(`SELECT o.id,o.source_id,o.first_seen_at,o.last_verified_at,o.updated_at,o.initial_import,
     o.data->>'title' AS title,o.data->>'summary' AS summary,o.data->>'kind' AS kind,o.data->>'source_status' AS source_status,
     o.data->>'programme' AS programme,o.data->>'organizer' AS organizer,${statusSql} AS status,${rank} AS rank,
+    o.data->>'description_scope' AS description_scope,
     (SELECT d.value FROM deadlines d WHERE d.opportunity_id=o.id AND ${futureDeadline}
       ORDER BY CASE WHEN d.precision='date' THEN d.value::date::timestamp AT TIME ZONE 'UTC' ELSE d.value::timestamptz END LIMIT 1) AS next_deadline,
     EXISTS(SELECT 1 FROM changes c WHERE c.opportunity_id=o.id) AS has_changes
@@ -96,7 +102,7 @@ export async function handle(request:Request,env:Env):Promise<Response> {
       if(!authorized(request,env.INGEST_TOKEN))return json({error:'Потрібна авторизація.'},401);
       const source=id(url.searchParams.get('source_id')),offset=Number(url.searchParams.get('offset')??0);
       if(!Number.isSafeInteger(offset)||offset<0)throw new InputError('Некоректний offset.');
-      const result=await db.query(`SELECT s.external_id,o.data->>'primary_url' AS primary_url,o.data->>'title' AS title,o.data->>'opens_at' AS opens_at FROM source_records s JOIN opportunities o ON o.id=s.opportunity_id
+      const result=await db.query(`SELECT s.external_id,o.data->>'primary_url' AS primary_url,o.data->>'title' AS title,o.data->>'opens_at' AS opens_at,o.data->>'published_at' AS published_at FROM source_records s JOIN opportunities o ON o.id=s.opportunity_id
         WHERE s.source_id=$1 AND (${statusSql}) NOT IN ('closed','cancelled') ORDER BY o.last_verified_at,o.id LIMIT 100 OFFSET $2`,[source,offset]);
       return json({results:result.rows});
     }
