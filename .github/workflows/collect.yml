@@ -1,7 +1,6 @@
 name: Collect grants
 on:
   schedule:
-    - cron: '17 6,18 * * *'
     - cron: '17 6 * * *'
   workflow_dispatch:
     inputs:
@@ -20,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   collect:
-    if: vars.API_URL != '' && (github.event_name != 'schedule' || (vars.SCHEDULER != 'make' && ((vars.SYNC_FREQUENCY == 'daily' && github.event.schedule == '17 6 * * *') || (vars.SYNC_FREQUENCY != 'daily' && github.event.schedule == '17 6,18 * * *'))))
+    if: vars.API_URL != '' && (github.event_name != 'schedule' || vars.SCHEDULER != 'make')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

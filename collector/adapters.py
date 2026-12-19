@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TOPICS = json.loads((ROOT / 'config/topics.json').read_text())['keywords']
 SEDIA = 'https://api.tech.ec.europa.eu/search-api/prod/rest/search'
-UA = 'GrantsMonitor/0.1 (public academic funding catalog; twice-daily bounded collection)'
+UA = 'GrantsMonitor/0.1 (public academic funding catalog; daily bounded collection)'
 
 
 class SourceError(Exception):

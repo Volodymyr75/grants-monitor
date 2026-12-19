@@ -8,7 +8,7 @@
 
 [![CI](https://github.com/Volodymyr75/grants-monitor/actions/workflows/check.yml/badge.svg)](https://github.com/Volodymyr75/grants-monitor/actions/workflows/check.yml)
 
-> **Поточний етап (19.12.2026)** — застосунок та API розгорнуті, хмарна база підключена, CI проходить. Каталог очікує перший повний імпорт через GitHub Actions. Підготовлений розклад — двічі на день. Фактичний автоматичний цикл ще треба підтвердити.
+> **Поточний етап (19.12.2026)** — застосунок та API розгорнуті, хмарна база підключена, CI проходить. Каталог очікує перший повний імпорт через GitHub Actions. Підготовлений розклад — один раз на день. Фактичний автоматичний цикл ще треба підтвердити.
 
 ## Що вміє проєкт
 
@@ -99,7 +99,7 @@ python3 -m collector.main --probe
 4. Перевірте `/api/status` і `/api/opportunities` після деплою. Обидва маршрути повертають JSON, включно з порожнім каталогом.
 5. У GitHub Actions додайте repository variable `API_URL` — production URL без `/api`, та repository secret `INGEST_TOKEN` — той самий токен, що на Vercel. У [Collect grants](https://github.com/Volodymyr75/grants-monitor/actions/workflows/collect.yml) виберіть Run workflow → `all` і перевірте результат.
 
-Підготовлено планові запуски на 06:17 та 18:17 UTC. `SYNC_FREQUENCY=daily` залишає ранковий запуск. `SCHEDULER=make` передає керування розкладом Make. Стандартні hosted runners у публічних GitHub-репозиторіях не списують спільний обчислювальний бюджет акаунта; окремо контролюються ліміти зберігання артефактів, Vercel та Neon. Деталі — [docs/hosting.md](docs/hosting.md).
+Підготовлено один плановий запуск щодня о 06:17 UTC. Ручний запуск доступний у будь-який час. `SCHEDULER=make` передає керування розкладом Make. Стандартні hosted runners у публічних GitHub-репозиторіях не списують спільний обчислювальний бюджет акаунта; окремо контролюються ліміти зберігання артефактів, Vercel та Neon. Деталі — [docs/hosting.md](docs/hosting.md).
 
 Для ручного збору встановіть `API_URL` та `INGEST_TOKEN` у середовищі runner і виконайте `python3 -m collector.main --source all`. Для малої наскрізної проби збережіть реальний probe report і запустіть `python3 -m scripts.smoke` на тестовому API.
 
