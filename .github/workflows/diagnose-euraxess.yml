@@ -1,6 +1,12 @@
 name: Diagnose EURAXESS
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: EURAXESS diagnostic mode
+        type: choice
+        options: [pagination, mathematics]
+        default: pagination
   push:
     branches: [main]
     paths:
@@ -17,8 +23,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Check normal HTTP session and advertised pagination
-        run: python3 -m scripts.diagnose_euraxess --delay 7
+      - name: Diagnose selected EURAXESS route with an ordinary HTTP session
+        env:
+          MODE: ${{ inputs.mode || 'mathematics' }}
+        run: python3 -m scripts.diagnose_euraxess --delay 7 --mode "$MODE"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,6 +1,6 @@
 import unittest
 from scripts.diagnose_euraxess import (
-    LIST_URL, ROBOTS_URL, diagnose, next_page_url, safe_header,
+    LIST_URL, ROBOTS_URL, MATHEMATICS_URL, diagnose, diagnose_mathematics, next_page_url, safe_header,
     sanitized_error_fragment,
 )
 
@@ -26,3 +26,29 @@ class DiagnosticTests(unittest.TestCase):
                 return 403,'Forbidden'
         self.assertEqual(diagnose(FakeSession()),'http_403:first_page')
         self.assertEqual(calls,[ROBOTS_URL,LIST_URL])
+
+    def test_mathematics_probe_verifies_selected_filter(self):
+        calls=[]
+        class FakeSession:
+            def get(self,url):
+                calls.append(url)
+                if url==ROBOTS_URL:return 200,'User-agent: *\nDisallow: /*?\nAllow: /jobs\n'
+                return 200,'<select name="job_research_field[]"><option value="298" selected>Mathematics</option></select><h2 id="search_results_count">Search results (427)</h2><div id="job-teaser-content"></div>'
+        result=diagnose_mathematics(FakeSession())
+        self.assertEqual(result['result'],'success')
+        self.assertEqual(result['reported_total'],427)
+        self.assertFalse(result['collector_allows_filter'])
+        self.assertEqual(calls,[ROBOTS_URL,MATHEMATICS_URL])
+
+    def test_mathematics_probe_stops_on_specific_robots_denial_or_http_403(self):
+        class FakeSession:
+            def __init__(self, robots):self.robots=robots;self.calls=[]
+            def get(self,url):
+                self.calls.append(url)
+                return (200,self.robots) if url==ROBOTS_URL else (403,'Forbidden')
+        denied=FakeSession('User-agent: *\nAllow: /jobs\nDisallow: /jobs/search?f*\n')
+        self.assertEqual(diagnose_mathematics(denied)['result'],'robots_disallowed:mathematics')
+        self.assertEqual(denied.calls,[ROBOTS_URL])
+        refused=FakeSession('User-agent: *\nAllow: /jobs\n')
+        self.assertEqual(diagnose_mathematics(refused)['result'],'http_403:mathematics')
+        self.assertEqual(refused.calls,[ROBOTS_URL,MATHEMATICS_URL])
